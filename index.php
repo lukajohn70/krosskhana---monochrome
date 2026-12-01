@@ -371,9 +371,7 @@ try {
     <div id="splash-screen" class="fixed inset-0 z-[99999] bg-black opacity-0 transition-opacity duration-1000 ease-in-out">
         <!-- Video Background with Zoom Effect -->
         <div class="absolute inset-0 overflow-hidden">
-            <video id="splash-video" class="absolute inset-0 w-full h-full object-cover scale-150 transition-transform duration-10000 ease-out" autoplay muted playsinline>
-                <source src="<?php echo htmlspecialchars($splashVideoUrl); ?>" type="video/mp4">
-            </video>
+            <video id="splash-video" class="absolute inset-0 w-full h-full object-cover scale-150 transition-transform duration-10000 ease-out" data-src="<?php echo htmlspecialchars($splashVideoUrl); ?>" preload="none" muted playsinline></video>
         </div>
 
         <!-- Overlay -->
@@ -635,13 +633,14 @@ try {
                         <div class="relative bg-white rounded-2xl p-4 shadow-2xl transform group-hover:scale-105 transition-all duration-500">
                             <div class="aspect-[16/10] w-full">
                                 <video
+                                    id="about-video"
                                     class="rounded-xl w-full h-full object-cover"
-                                    src="assets/videos/1.mp4"
-                                    autoplay
+                                    data-src="assets/videos/1.mp4"
+                                    poster="pictures/1.png"
+                                    preload="none"
                                     loop
                                     muted
                                     playsinline
-                                    onended="cycleAboutVideo()"
                                 ></video>
                             </div>
                             <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent rounded-xl"></div>
@@ -1221,7 +1220,7 @@ try {
                                 <?php if ($isYt && !empty($v['embed_id'])): ?>
                                     <img src="https://img.youtube.com/vi/<?php echo htmlspecialchars($v['embed_id']); ?>/hqdefault.jpg" alt="<?php echo htmlspecialchars($v['title']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
                                 <?php else: ?>
-                                    <video class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" preload="metadata" muted>
+                                    <video class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" preload="none" data-lazy-video="metadata" muted>
                                         <source src="<?php echo htmlspecialchars($v['file_url']); ?>" type="video/mp4">
                                     </video>
                                 <?php endif; ?>
@@ -1853,6 +1852,201 @@ try {
     </script>
 
 
+
+    <!-- Kojoauto Show '26 Visitor Promo Popup -->
+    <div id="kojo-promo-popup" role="dialog" aria-modal="true" aria-labelledby="kojo-promo-title" class="fixed inset-0 z-[10000] bg-black/85 backdrop-blur-md hidden overflow-y-auto p-3 sm:p-6 transition-opacity duration-300 opacity-0">
+        <div class="min-h-full flex items-center justify-center">
+            <div id="kojo-promo-card" class="relative w-full max-w-4xl bg-gradient-to-br from-gray-950 via-black to-gray-900 rounded-2xl sm:rounded-3xl border border-red-500/30 shadow-[0_25px_70px_rgba(220,38,38,0.25)] overflow-hidden transform scale-95 transition-all duration-300 my-4">
+                <!-- Close Button -->
+                <button type="button" onclick="closeKojoPromoPopup()" aria-label="Close popup" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-10 h-10 rounded-full bg-black/80 hover:bg-red-600 text-white flex items-center justify-center border border-white/20 backdrop-blur-md transition-all duration-200 shadow-lg">
+                    <i class="fas fa-times text-base"></i>
+                </button>
+
+                <div class="grid grid-cols-1 md:grid-cols-12">
+                    <!-- Left: Official Flyer -->
+                    <a href="https://tix.africa/discover/kojoautoshows" target="_blank" rel="noopener noreferrer" class="md:col-span-6 bg-black flex items-center justify-center p-3 sm:p-4 border-b md:border-b-0 md:border-r border-white/10 group relative overflow-hidden">
+                        <img src="assets/images/events/kojoauto-show-26.jpg" alt="Kojoauto Show 26 - Grand Finale Rave Flyer" class="w-full max-h-[360px] sm:max-h-[460px] md:max-h-[540px] object-contain rounded-xl transition-transform duration-500 group-hover:scale-[1.02]">
+                        <span class="absolute bottom-5 left-1/2 -translate-x-1/2 bg-black/80 backdrop-blur-md text-white text-[11px] font-semibold px-3 py-1 rounded-full border border-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+                            <i class="fas fa-ticket-alt mr-1.5 text-red-400"></i>Click to Buy Tickets
+                        </span>
+                    </a>
+
+                    <!-- Right: Event Details & Ticketing CTA -->
+                    <div class="md:col-span-6 p-5 sm:p-8 flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <div class="flex flex-wrap items-center gap-2 pr-10">
+                                <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-red-600 text-white shadow">
+                                    Upcoming Event
+                                </span>
+                                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-gray-200 border border-white/15">
+                                    5th Dec 2026
+                                </span>
+                            </div>
+
+                            <div>
+                                <p class="text-[11px] uppercase tracking-[0.2em] text-gray-400 font-semibold mb-1">Krosskhana Motorsport Presents</p>
+                                <h2 id="kojo-promo-title" class="text-2xl sm:text-3xl font-black text-white font-orbitron tracking-tight leading-tight">
+                                    KOJOAUTO SHOW <span class="text-red-500">'26</span>
+                                </h2>
+                                <p class="text-sm text-gray-300 mt-1.5 font-medium">
+                                    Grand Finale Rave &bull; Powered by <span class="text-white font-semibold">Krosskhana &times; Afrocamp</span>
+                                </p>
+                            </div>
+
+                            <div class="space-y-2.5 text-xs sm:text-sm">
+                                <div class="flex items-start gap-3 p-2.5 rounded-xl bg-white/5 border border-white/10">
+                                    <div class="w-8 h-8 rounded-lg bg-red-600/20 text-red-400 flex items-center justify-center shrink-0">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-white font-semibold">Saturday, 5th Dec 2026 &bull; 3PM &ndash; 2:30AM</div>
+                                        <div class="text-gray-400 text-xs">Rave starts by 9PM</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3 p-2.5 rounded-xl bg-white/5 border border-white/10">
+                                    <div class="w-8 h-8 rounded-lg bg-white/10 text-white flex items-center justify-center shrink-0">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-white font-semibold">1209 Shehu Yar'Adua Way, Mabushi, Abuja</div>
+                                        <div class="text-gray-400 text-xs">Reservations: <a href="tel:08108639948" class="text-gray-200 hover:text-white underline">08108639948</a></div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-r from-red-600/20 via-red-600/10 to-transparent border border-red-500/30">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-lg bg-red-600/30 text-red-400 flex items-center justify-center shrink-0">
+                                            <i class="fas fa-ticket-alt"></i>
+                                        </div>
+                                        <span class="text-gray-200 font-semibold">Pre-Ticket Sale</span>
+                                    </div>
+                                    <span class="text-base sm:text-lg font-black text-white font-orbitron">&#8358;10,000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 pt-1">
+                            <a href="https://tix.africa/discover/kojoautoshows" target="_blank" rel="noopener noreferrer" onclick="markKojoPromoDismissed()" class="w-full py-3.5 px-6 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-black text-sm sm:text-base rounded-xl shadow-[0_10px_30px_rgba(220,38,38,0.4)] hover:shadow-[0_14px_35px_rgba(220,38,38,0.55)] transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2.5 font-orbitron tracking-wide">
+                                <i class="fas fa-ticket-alt"></i>
+                                <span>GET TICKETS NOW</span>
+                                <i class="fas fa-arrow-right text-xs"></i>
+                            </a>
+
+                            <div class="flex items-center justify-between gap-3 text-xs">
+                                <button type="button" onclick="viewKojoInUpcomingEvents()" class="text-gray-300 hover:text-white font-semibold flex items-center gap-1.5 transition-colors py-1">
+                                    <i class="fas fa-calendar-check text-red-400"></i>
+                                    <span>View in Upcoming Events</span>
+                                </button>
+                                <button type="button" onclick="closeKojoPromoPopup()" class="text-gray-400 hover:text-white font-medium transition-colors py-1">
+                                    Maybe Later
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const POPUP_STORAGE_KEY = 'krosskhana_kojoauto_popup_dismissed';
+            let kojoPopupScheduled = false;
+
+            window.markKojoPromoDismissed = function() {
+                try {
+                    sessionStorage.setItem(POPUP_STORAGE_KEY, '1');
+                } catch (e) {}
+            };
+
+            window.openKojoPromoPopup = function() {
+                const popup = document.getElementById('kojo-promo-popup');
+                const card = document.getElementById('kojo-promo-card');
+                if (!popup) return;
+
+                popup.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+                requestAnimationFrame(() => {
+                    popup.classList.remove('opacity-0');
+                    popup.classList.add('opacity-100');
+                    if (card) {
+                        card.classList.remove('scale-95');
+                        card.classList.add('scale-100');
+                    }
+                });
+            };
+
+            window.closeKojoPromoPopup = function() {
+                const popup = document.getElementById('kojo-promo-popup');
+                const card = document.getElementById('kojo-promo-card');
+                window.markKojoPromoDismissed();
+                if (!popup) return;
+
+                popup.classList.remove('opacity-100');
+                popup.classList.add('opacity-0');
+                if (card) {
+                    card.classList.remove('scale-100');
+                    card.classList.add('scale-95');
+                }
+                setTimeout(() => {
+                    popup.classList.add('hidden');
+                    document.body.classList.remove('overflow-hidden');
+                }, 250);
+            };
+
+            window.viewKojoInUpcomingEvents = function() {
+                window.closeKojoPromoPopup();
+                if (typeof switchToUpcomingEvents === 'function') {
+                    switchToUpcomingEvents();
+                }
+                setTimeout(() => {
+                    if (typeof scrollToSection === 'function') {
+                        scrollToSection('events');
+                    } else {
+                        const eventsEl = document.getElementById('events');
+                        if (eventsEl) eventsEl.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 280);
+            };
+
+            function scheduleKojoPromoPopup() {
+                if (kojoPopupScheduled) return;
+                kojoPopupScheduled = true;
+
+                try {
+                    if (sessionStorage.getItem(POPUP_STORAGE_KEY) === '1') return;
+                } catch (e) {}
+
+                setTimeout(() => {
+                    window.openKojoPromoPopup();
+                }, 450);
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const popup = document.getElementById('kojo-promo-popup');
+                if (popup) {
+                    popup.addEventListener('click', function(e) {
+                        if (e.target === popup || e.target.parentElement === popup) {
+                            window.closeKojoPromoPopup();
+                        }
+                    });
+                }
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && popup && !popup.classList.contains('hidden')) {
+                        window.closeKojoPromoPopup();
+                    }
+                });
+
+                if (window.__krosskhanaAppReady) {
+                    scheduleKojoPromoPopup();
+                } else {
+                    window.addEventListener('krosskhana:appReady', scheduleKojoPromoPopup, { once: true });
+                }
+            });
+        })();
+    </script>
 
 </body>
 </html>

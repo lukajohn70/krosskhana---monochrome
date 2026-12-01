@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initScrollBasedNavigation();
     initDropdownMenu();
     initCarousel();
+    initLazyVideos();
     
     // Navbar is already fixed via CSS
     
@@ -545,6 +546,48 @@ function initScrollEffects() {
     updateActiveSection();
 }
 
+// Lazy-load non-hero videos only when scrolled near the viewport
+function initLazyVideos() {
+    const aboutVideo = document.getElementById('about-video');
+    const galleryVideos = document.querySelectorAll('video[data-lazy-video]');
+
+    if (!('IntersectionObserver' in window)) {
+        if (aboutVideo && aboutVideo.dataset.src) {
+            aboutVideo.src = aboutVideo.dataset.src;
+            aboutVideo.load();
+            aboutVideo.play().catch(() => {});
+        }
+        galleryVideos.forEach(v => {
+            v.preload = v.dataset.lazyVideo || 'metadata';
+        });
+        return;
+    }
+
+    const videoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const video = entry.target;
+            if (video === aboutVideo) {
+                if (entry.isIntersecting) {
+                    if (!video.src && video.dataset.src) {
+                        video.src = video.dataset.src;
+                        video.load();
+                    }
+                    video.play().catch(() => {});
+                } else {
+                    video.pause();
+                }
+            } else if (entry.isIntersecting) {
+                video.preload = video.dataset.lazyVideo || 'metadata';
+                video.removeAttribute('data-lazy-video');
+                videoObserver.unobserve(video);
+            }
+        });
+    }, { rootMargin: '250px 0px' });
+
+    if (aboutVideo) videoObserver.observe(aboutVideo);
+    galleryVideos.forEach(v => videoObserver.observe(v));
+}
+
 // Video cycling for about section (matching React version)
 function cycleAboutVideo() {
     const videoElement = document.querySelector('#about video');
@@ -649,6 +692,11 @@ function initSplashScreen() {
         
         // Start zoom out effect and progress bar after video loads
         if (splashVideo) {
+            if (!splashVideo.getAttribute('src') && splashVideo.dataset.src) {
+                splashVideo.src = splashVideo.dataset.src;
+                splashVideo.load();
+                splashVideo.play().catch(() => {});
+            }
             splashVideo.addEventListener('loadedmetadata', function() {
                 const videoDuration = splashVideo.duration;
                 
@@ -709,10 +757,25 @@ function initSplashScreen() {
             });
         }
         
+        function notifyAppReady() {
+            if (window.__krosskhanaAppReady) return;
+            window.__krosskhanaAppReady = true;
+            window.dispatchEvent(new CustomEvent('krosskhana:appReady'));
+        }
+
+        function releaseSplashVideo() {
+            if (splashVideo) {
+                splashVideo.pause();
+                splashVideo.removeAttribute('src');
+                splashVideo.load();
+            }
+        }
+
         // Function to skip splash and show main content directly
         function skipSplashAndShowMain() {
             // Mark splash as seen in localStorage
             localStorage.setItem('krosskhana_splash_seen', 'true');
+            releaseSplashVideo();
             
             // Hide splash screen immediately
             if (splashScreen) {
@@ -740,6 +803,7 @@ function initSplashScreen() {
             
             // Set home as active navigation
             updateActiveNavigation('home');
+            notifyAppReady();
         }
         
         // Start homepage overlay 5 seconds before video ends
@@ -828,6 +892,8 @@ function initSplashScreen() {
             // Hide splash screen completely after fade out
             setTimeout(() => {
                 splashScreen.style.display = 'none';
+                releaseSplashVideo();
+                notifyAppReady();
             }, 1200);
         }
         
@@ -872,7 +938,9 @@ function initSplashScreen() {
             // Hide splash screen completely after fade out
             setTimeout(() => {
                 splashScreen.style.display = 'none';
+                notifyAppReady();
             }, 800); // Faster transition for skip
+            releaseSplashVideo();
         }
         
         // Legacy function for skip button (now calls complete transition)
