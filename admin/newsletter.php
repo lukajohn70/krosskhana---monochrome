@@ -179,6 +179,9 @@ if ($pdo) {
                             <option value="active">Active</option>
                             <option value="unsubscribed">Unsubscribed</option>
                         </select>
+                        <a href="campaigns.php" class="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 transform hover:scale-105 shadow-lg inline-flex items-center">
+                            <i class="fas fa-paper-plane mr-2"></i>Send Campaign
+                        </a>
                         <button onclick="exportNewsletter()" class="bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 transform hover:scale-105 shadow-lg">
                             <i class="fas fa-download mr-2"></i>Export
                         </button>

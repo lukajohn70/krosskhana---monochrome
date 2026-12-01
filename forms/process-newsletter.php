@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Get form data
 $name = sanitizeInput($_POST['name'] ?? '');
 $email = sanitizeInput($_POST['email'] ?? '');
+$sourceTag = sanitizeInput($_POST['source_tag'] ?? '');
 
 // Validate required fields
 if (empty($name) || empty($email)) {
@@ -27,8 +28,28 @@ if (!$pdo) {
     sendJSONResponse(['status' => 'error', 'message' => 'Database connection failed'], 500);
 }
 
+function assignSubscriberTag($pdo, $subscriberId, $tagName, $description = '', $color = '#3B82F6') {
+    if (!$subscriberId || trim($tagName) === '') {
+        return false;
+    }
+    $cleanName = substr(trim($tagName), 0, 100);
+    $insertTag = $pdo->prepare("INSERT IGNORE INTO subscriber_tags (name, description, color) VALUES (?, ?, ?)");
+    $insertTag->execute([$cleanName, $description, $color]);
+
+    $tagStmt = $pdo->prepare("SELECT id FROM subscriber_tags WHERE name = ? LIMIT 1");
+    $tagStmt->execute([$cleanName]);
+    $tag = $tagStmt->fetch();
+    if ($tag) {
+        $assignStmt = $pdo->prepare("INSERT IGNORE INTO subscriber_tag_relationships (subscriber_id, tag_id) VALUES (?, ?)");
+        $assignStmt->execute([$subscriberId, $tag['id']]);
+        return true;
+    }
+    return false;
+}
+
 try {
     $subscriberId = null;
+    $alreadyActive = false;
 
     // Check if email already exists
     $stmt = $pdo->prepare("SELECT id, status FROM newsletter_subscriptions WHERE email = ?");
@@ -36,13 +57,22 @@ try {
     $existing = $stmt->fetch();
     
     if ($existing) {
+        $subscriberId = (int) $existing['id'];
         if ($existing['status'] === 'active') {
+            $alreadyActive = true;
+            if (!empty($sourceTag)) {
+                assignSubscriberTag($pdo, $subscriberId, 'Newsletter Only', 'General newsletter subscribers', '#3B82F6');
+                assignSubscriberTag($pdo, $subscriberId, $sourceTag, 'Signed up via event page', '#DC2626');
+                sendJSONResponse([
+                    'status' => 'success',
+                    'message' => "You're already on our mailing list and have been added to updates for {$sourceTag}!"
+                ]);
+            }
             sendJSONResponse(['status' => 'error', 'message' => 'This email is already subscribed to our newsletter'], 400);
         } else {
             // Reactivate subscription
             $stmt = $pdo->prepare("UPDATE newsletter_subscriptions SET name = ?, status = 'active', updated_at = NOW() WHERE id = ?");
-            $stmt->execute([$name, $existing['id']]);
-            $subscriberId = (int) $existing['id'];
+            $stmt->execute([$name, $subscriberId]);
         }
     } else {
         // Insert new subscription
@@ -51,15 +81,11 @@ try {
         $subscriberId = (int) $pdo->lastInsertId();
     }
 
-    // Auto-assign "Newsletter Only" tag so tag-based campaigns can target subscribers reliably
+    // Ensure "Newsletter Only" tag and optional event source tag are assigned
     if ($subscriberId) {
-        $tagStmt = $pdo->prepare("SELECT id FROM subscriber_tags WHERE name = ? LIMIT 1");
-        $tagStmt->execute(['Newsletter Only']);
-        $newsletterTag = $tagStmt->fetch();
-
-        if ($newsletterTag) {
-            $assignStmt = $pdo->prepare("INSERT IGNORE INTO subscriber_tag_relationships (subscriber_id, tag_id) VALUES (?, ?)");
-            $assignStmt->execute([$subscriberId, $newsletterTag['id']]);
+        assignSubscriberTag($pdo, $subscriberId, 'Newsletter Only', 'General newsletter subscribers', '#3B82F6');
+        if (!empty($sourceTag)) {
+            assignSubscriberTag($pdo, $subscriberId, $sourceTag, 'Signed up via event page', '#DC2626');
         }
     }
     

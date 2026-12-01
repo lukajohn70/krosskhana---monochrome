@@ -653,9 +653,10 @@ function initSplashScreen() {
     const splashVideo = document.getElementById('splash-video');
     
     if (splashScreen && mainApp) {
-        // Check if user has seen the splash screen before
+        // Check if user has seen the splash screen before (or ?splash=1 to preview/test)
         // Uses localStorage key: 'krosskhana_splash_seen'
-        const hasSeenSplash = localStorage.getItem('krosskhana_splash_seen');
+        const forceSplash = new URLSearchParams(window.location.search).get('splash') === '1';
+        const hasSeenSplash = !forceSplash && localStorage.getItem('krosskhana_splash_seen');
         
         if (hasSeenSplash) {
             // User has seen splash before, skip directly to main content
@@ -683,7 +684,7 @@ function initSplashScreen() {
         }, 800);
         
         setTimeout(() => {
-            const progressContainer = document.querySelector('#splash-screen .absolute.bottom-8');
+            const progressContainer = document.getElementById('splash-progress-container') || document.querySelector('#splash-screen .absolute.bottom-8');
             if (progressContainer) {
                 progressContainer.style.opacity = '1';
                 progressContainer.style.transform = 'translateY(0)';
@@ -692,35 +693,57 @@ function initSplashScreen() {
         
         // Start zoom out effect and progress bar after video loads
         if (splashVideo) {
+            let zoomStarted = false;
+            const startSplashZoom = (durationSeconds) => {
+                if (zoomStarted) return;
+                zoomStarted = true;
+                const zoomDuration = (Number.isFinite(durationSeconds) && durationSeconds > 0)
+                    ? Math.max(4, Math.min(durationSeconds, 12))
+                    : 10;
+                splashVideo.style.transform = 'scale(1.35)';
+                // Force reflow so browser registers starting scale before transitioning
+                void splashVideo.offsetWidth;
+                requestAnimationFrame(() => {
+                    splashVideo.style.transition = `transform ${zoomDuration}s cubic-bezier(0.22, 1, 0.36, 1)`;
+                    splashVideo.style.transform = 'scale(1)';
+                });
+            };
+
             if (!splashVideo.getAttribute('src') && splashVideo.dataset.src) {
                 splashVideo.src = splashVideo.dataset.src;
                 splashVideo.load();
                 splashVideo.play().catch(() => {});
             }
+
+            splashVideo.addEventListener('playing', () => {
+                startSplashZoom(splashVideo.duration);
+            }, { once: true });
+
             splashVideo.addEventListener('loadedmetadata', function() {
                 const videoDuration = splashVideo.duration;
-                
-                // Start zoom out effect
-                setTimeout(() => {
-                    splashVideo.style.transform = 'scale(1)';
-                }, 100);
+                const overlayLead = (Number.isFinite(videoDuration) && videoDuration > 0)
+                    ? Math.min(5, Math.max(1.5, videoDuration * 0.35))
+                    : 5;
+
+                // Start zoom out effect (no-op if already started on playing)
+                startSplashZoom(videoDuration);
                 
                 // Real-time progress bar sync with video timeline
                 const updateProgress = () => {
-                    if (splashVideo && progressBar) {
+                    if (splashVideo && progressBar && videoDuration > 0) {
                         const currentTime = splashVideo.currentTime;
                         const progress = (currentTime / videoDuration) * 100;
                         
                         // Update progress bar
                         progressBar.style.width = Math.min(progress, 100) + '%';
                         
-                        // Start homepage overlay 5 seconds before video ends
-                        if (currentTime >= videoDuration - 5 && !mainApp.classList.contains('overlay-active')) {
+                        // Start homepage overlay smoothly before video ends
+                        if (currentTime >= videoDuration - overlayLead && !mainApp.classList.contains('overlay-active')) {
                             startHomepageOverlay();
                         }
                         
-                        // Show overlay indicator when approaching the 5-second mark
-                        if (currentTime >= videoDuration - 6) {
+                        // Show overlay indicator when approaching the overlay mark
+                        if (currentTime >= videoDuration - (overlayLead + 1)) {
                             const overlayIndicator = document.getElementById('overlay-indicator');
                             if (overlayIndicator) {
                                 overlayIndicator.style.opacity = '1';

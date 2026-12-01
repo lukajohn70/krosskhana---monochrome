@@ -50,6 +50,26 @@ try {
     error_log('Error loading events in index.php: ' . $e->getMessage());
 }
 
+// Fallback for local/offline preview when database is unavailable
+if (empty($eventsPdo) && empty($upcomingEvents)) {
+    $upcomingEvents[] = [
+        'id' => 0,
+        'title' => "Kojoauto Show '26",
+        'slug' => 'kojoauto-show-26',
+        'event_type' => 'upcoming',
+        'badge_text' => 'Tickets Live',
+        'event_date_text' => '5th Dec 2026 • 3PM - 2:30AM',
+        'event_date' => '2026-12-05',
+        'description' => "Krosskhana Motorsport presents Kojoauto Show '26 & Grand Finale Rave powered by Krosskhana x Afrocamp at 1209 Shehu Yar'Adua Way, Mabushi, Abuja. Pre-Ticket Sale ₦10,000. Rave starts by 9PM.",
+        'image_url' => 'assets/images/events/kojoauto-car-runway-rave.jpg',
+        'gradient_theme' => 'from-red-600 to-black',
+        'button_text' => 'Get Tickets',
+        'button_link' => 'https://tix.africa/discover/kojoautoshows',
+        'sort_order' => 1,
+        'is_active' => 1
+    ];
+}
+
 // Fetch active explore items
 $exploreSlide1 = [];
 $exploreSlide2 = [];
@@ -371,7 +391,7 @@ try {
     <div id="splash-screen" class="fixed inset-0 z-[99999] bg-black opacity-0 transition-opacity duration-1000 ease-in-out">
         <!-- Video Background with Zoom Effect -->
         <div class="absolute inset-0 overflow-hidden">
-            <video id="splash-video" class="absolute inset-0 w-full h-full object-cover scale-150 transition-transform duration-10000 ease-out" data-src="<?php echo htmlspecialchars($splashVideoUrl); ?>" preload="none" muted playsinline></video>
+            <video id="splash-video" class="absolute inset-0 w-full h-full object-cover" style="transform: scale(1.35); transform-origin: center center; will-change: transform;" data-src="<?php echo htmlspecialchars($splashVideoUrl); ?>" preload="none" muted playsinline></video>
         </div>
 
         <!-- Overlay -->
@@ -382,16 +402,18 @@ try {
             Skip
         </button>
 
-        <!-- Progress Bar Container -->
-        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-72 md:w-80 z-10 opacity-0 transform translate-y-4 px-4">
-            <!-- Progress Bar -->
-            <div class="w-full bg-white/20 backdrop-blur-sm rounded-full h-2 mb-4 relative">
-                <div id="splash-progress" class="bg-gradient-to-r from-white to-gray-300 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-                <!-- Overlay start indicator (subtle white line) -->
-                <div id="overlay-indicator" class="absolute top-0 w-0.5 h-2 bg-white/60 rounded-full opacity-0 transition-opacity duration-300" style="right: 5%"></div>
+        <!-- Progress Bar Container (Flex-centered so translateY never shifts horizontal centering) -->
+        <div class="absolute inset-x-0 bottom-8 z-10 flex justify-center px-4 pointer-events-none">
+            <div id="splash-progress-container" class="w-72 md:w-80 opacity-0 translate-y-4 transition-all duration-500">
+                <!-- Progress Bar -->
+                <div class="w-full bg-white/20 backdrop-blur-sm rounded-full h-2 mb-4 relative overflow-hidden">
+                    <div id="splash-progress" class="bg-gradient-to-r from-white to-gray-300 h-2 rounded-full transition-all duration-150" style="width: 0%"></div>
+                    <!-- Overlay start indicator (subtle white line) -->
+                    <div id="overlay-indicator" class="absolute top-0 w-0.5 h-2 bg-white/60 rounded-full opacity-0 transition-opacity duration-300" style="right: 5%"></div>
+                </div>
+                <!-- Loading Text -->
+                <p class="text-white text-center font-medium text-sm tracking-wide">Loading Experience...</p>
             </div>
-            <!-- Loading Text -->
-            <p class="text-white text-center font-medium">Loading Experience...</p>
         </div>
     </div>
 
@@ -1682,9 +1704,16 @@ try {
 
             // Primary CTA link
             const ctaBtn = document.getElementById('modal-event-primary-cta');
+            ctaBtn.removeAttribute('target');
+            ctaBtn.removeAttribute('rel');
             if (eventData.button_link && eventData.button_link.trim() !== '') {
-                ctaBtn.href = eventData.button_link;
+                const link = eventData.button_link.trim();
+                ctaBtn.href = link;
                 ctaBtn.textContent = eventData.button_text || 'View Action';
+                if (/^https?:\/\//i.test(link)) {
+                    ctaBtn.target = '_blank';
+                    ctaBtn.rel = 'noopener noreferrer';
+                }
                 ctaBtn.onclick = null;
             } else if (eventData.is_upcoming) {
                 ctaBtn.href = '#participate';

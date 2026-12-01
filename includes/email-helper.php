@@ -209,10 +209,12 @@ class EmailHelper {
      * Get base URL for tracking
      */
     private function getBaseUrl() {
+        if (defined('SITE_URL') && SITE_URL !== '') {
+            return rtrim(SITE_URL, '/');
+        }
         $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $path = dirname(dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-        return $protocol . '://' . $host . $path;
+        return $protocol . '://' . $host;
     }
     
     /**
@@ -314,9 +316,11 @@ function getWebVersionUrl($campaignId) {
  * Get base URL for email functions
  */
 function getEmailBaseUrl() {
+    if (defined('SITE_URL') && SITE_URL !== '') {
+        return rtrim(SITE_URL, '/');
+    }
     $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $path = dirname($_SERVER['SCRIPT_NAME'] ?? '');
-    return $protocol . '://' . $host . $path;
+    return $protocol . '://' . $host;
 }
 ?>

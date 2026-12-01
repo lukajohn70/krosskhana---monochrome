@@ -495,4 +495,81 @@ function ensureCoreTables(PDO $pdo) {
     } catch (Throwable $e) {
         error_log('ensureCoreTables: media_gallery error: ' . $e->getMessage());
     }
+
+    // 13. campaigns, campaign_recipients, email_templates, email_settings (for sending mailing list campaigns)
+    try {
+        $pdo->exec("INSERT IGNORE INTO subscriber_tags (name, description, color) VALUES ('Newsletter Only', 'General newsletter subscribers', '#3B82F6')");
+
+        $pdo->exec("
+        CREATE TABLE IF NOT EXISTS campaigns (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(255) NOT NULL,
+            subject VARCHAR(255) NOT NULL,
+            content LONGTEXT NOT NULL,
+            status ENUM('draft', 'scheduled', 'sending', 'sent', 'cancelled') DEFAULT 'draft',
+            target_audience TEXT,
+            scheduled_at TIMESTAMP NULL,
+            sent_at TIMESTAMP NULL,
+            total_recipients INT DEFAULT 0,
+            opened_count INT DEFAULT 0,
+            clicked_count INT DEFAULT 0,
+            bounced_count INT DEFAULT 0,
+            unsubscribed_count INT DEFAULT 0,
+            created_by INT DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX idx_status (status),
+            INDEX idx_scheduled_at (scheduled_at),
+            INDEX idx_created_at (created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        ");
+
+        $pdo->exec("
+        CREATE TABLE IF NOT EXISTS campaign_recipients (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            campaign_id INT NOT NULL,
+            subscriber_id INT NOT NULL,
+            email VARCHAR(255) NOT NULL,
+            status ENUM('pending', 'sent', 'delivered', 'opened', 'clicked', 'bounced', 'failed') DEFAULT 'pending',
+            sent_at TIMESTAMP NULL,
+            opened_at TIMESTAMP NULL,
+            clicked_at TIMESTAMP NULL,
+            bounce_reason TEXT,
+            tracking_token VARCHAR(64) UNIQUE,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_campaign_id (campaign_id),
+            INDEX idx_subscriber_id (subscriber_id),
+            INDEX idx_status (status),
+            INDEX idx_tracking_token (tracking_token)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        ");
+
+        $pdo->exec("
+        CREATE TABLE IF NOT EXISTS email_templates (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(255) NOT NULL,
+            subject VARCHAR(255) NOT NULL,
+            content LONGTEXT NOT NULL,
+            category ENUM('newsletter', 'promotional', 'announcement', 'event', 'welcome') DEFAULT 'newsletter',
+            is_default TINYINT(1) DEFAULT 0,
+            created_by INT DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX idx_category (category),
+            INDEX idx_is_default (is_default)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        ");
+
+        $pdo->exec("
+        CREATE TABLE IF NOT EXISTS email_settings (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            setting_key VARCHAR(100) NOT NULL UNIQUE,
+            setting_value TEXT,
+            description TEXT,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        ");
+    } catch (Throwable $e) {
+        error_log('ensureCoreTables: campaigns/email tables error: ' . $e->getMessage());
+    }
 }
