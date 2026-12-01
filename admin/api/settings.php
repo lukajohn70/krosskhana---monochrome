@@ -182,9 +182,10 @@ function handleEmailTest($pdo, $data) {
                 'message' => 'Email test successful! Test email sent to ' . $testEmail
             ]);
         } else {
+            $err = $emailHelper->getLastError();
             sendJSONResponse([
                 'status' => 'error', 
-                'message' => 'Email test failed. Please review the SMTP host, port, encryption, and credentials.'
+                'message' => 'Email test failed' . ($err ? ': ' . $err : '. Please review the SMTP host, port, encryption, and credentials.')
             ], 500);
         }
         

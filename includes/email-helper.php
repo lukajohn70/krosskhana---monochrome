@@ -16,11 +16,16 @@ class EmailHelper {
     private $pdo;
     private $settings;
     private $isDevelopment;
+    private $lastError = '';
     
     public function __construct($pdo) {
         $this->pdo = $pdo;
         $this->loadSettings();
         $this->isDevelopment = $this->isDevelopmentMode();
+    }
+
+    public function getLastError() {
+        return $this->lastError;
     }
     
     /**
@@ -48,39 +53,75 @@ class EmailHelper {
     }
     
     /**
-     * Send email using PHPMailer with SMTP
+     * Send email using PHPMailer with SMTP (with config fallback and native mail fallback)
      */
     public function sendEmail($to, $subject, $content, $fromName = null, $fromEmail = null) {
-        $fromName = $fromName ?: $this->getSettingValue('from_name', defined('FROM_NAME') ? FROM_NAME : 'Krosskhana');
-        $fromEmail = $fromEmail ?: $this->getSettingValue('from_email', defined('FROM_EMAIL') ? FROM_EMAIL : 'info@krosskhana.org');
-        
+        $this->lastError = '';
+        $defaultFromName = defined('FROM_NAME') ? FROM_NAME : 'Krosskhana';
+        $defaultFromEmail = defined('FROM_EMAIL') ? FROM_EMAIL : 'info@krosskhana.org';
 
-        
+        $fromName = $fromName ?: $this->getSettingValue('from_name', $defaultFromName);
+        $fromEmail = $fromEmail ?: $this->getSettingValue('from_email', $defaultFromEmail);
+        if (strcasecmp($fromEmail, 'noreply@krosskhana.org') === 0) {
+            $fromEmail = $defaultFromEmail;
+        }
+
         // Check if PHPMailer is available
         if (!class_exists('PHPMailer\PHPMailer\PHPMailer')) {
-            error_log("PHPMailer not found. Please install it via Composer or download manually.");
+            $this->lastError = 'PHPMailer library not found.';
+            error_log("PHPMailer not found. Falling back to PHP mail().");
             return $this->sendViaBasicSMTP($to, $subject, $content, $fromName, $fromEmail);
         }
-        
-        return $this->sendViaPHPMailer($to, $subject, $content, $fromName, $fromEmail);
+
+        // 1. Try DB email_settings (with config.php defaults)
+        $dbConfig = [
+            'host' => $this->getSettingValue('smtp_host', defined('SMTP_HOST') ? SMTP_HOST : 'mail.krosskhana.org'),
+            'port' => (int)$this->getSettingValue('smtp_port', defined('SMTP_PORT') ? SMTP_PORT : 587),
+            'username' => $this->getSettingValue('smtp_username', defined('SMTP_USERNAME') ? SMTP_USERNAME : ''),
+            'password' => $this->getSettingValue('smtp_password', defined('SMTP_PASSWORD') ? SMTP_PASSWORD : ''),
+            'encryption' => strtolower((string)$this->getSettingValue('smtp_encryption', defined('SMTP_SECURE') ? SMTP_SECURE : 'tls')),
+        ];
+
+        if ($this->sendViaPHPMailer($to, $subject, $content, $fromName, $fromEmail, $dbConfig)) {
+            return true;
+        }
+
+        // 2. Retry with config.php SMTP constants if DB settings differed
+        if (defined('SMTP_HOST') && defined('SMTP_USERNAME') && defined('SMTP_PASSWORD')) {
+            $constConfig = [
+                'host' => SMTP_HOST,
+                'port' => (int)(defined('SMTP_PORT') ? SMTP_PORT : 587),
+                'username' => SMTP_USERNAME,
+                'password' => SMTP_PASSWORD,
+                'encryption' => strtolower((string)(defined('SMTP_SECURE') ? SMTP_SECURE : 'tls')),
+            ];
+            if ($constConfig !== $dbConfig) {
+                if ($this->sendViaPHPMailer($to, $subject, $content, $defaultFromName, $defaultFromEmail, $constConfig)) {
+                    return true;
+                }
+            }
+        }
+
+        // 3. Fallback to native PHP mail() (works on cPanel hosts that restrict external/loopback SMTP)
+        return $this->sendViaBasicSMTP($to, $subject, $content, $fromName, $fromEmail);
     }
     
     /**
      * Send email using PHPMailer
      */
-    private function sendViaPHPMailer($to, $subject, $content, $fromName, $fromEmail) {
+    private function sendViaPHPMailer($to, $subject, $content, $fromName, $fromEmail, array $smtpConfig = []) {
         try {
             $mail = new PHPMailer\PHPMailer\PHPMailer(true);
             
             // Server settings
             $mail->isSMTP();
-            $mail->Host = $this->getSettingValue('smtp_host', defined('SMTP_HOST') ? SMTP_HOST : 'mail.krosskhana.org');
-            $mail->Port = (int) $this->getSettingValue('smtp_port', defined('SMTP_PORT') ? SMTP_PORT : 465);
-            $mail->Username = $this->getSettingValue('smtp_username', defined('SMTP_USERNAME') ? SMTP_USERNAME : '');
-            $mail->Password = $this->getSettingValue('smtp_password', defined('SMTP_PASSWORD') ? SMTP_PASSWORD : '');
+            $mail->Host = $smtpConfig['host'] ?? (defined('SMTP_HOST') ? SMTP_HOST : 'mail.krosskhana.org');
+            $mail->Port = (int)($smtpConfig['port'] ?? (defined('SMTP_PORT') ? SMTP_PORT : 587));
+            $mail->Username = $smtpConfig['username'] ?? (defined('SMTP_USERNAME') ? SMTP_USERNAME : '');
+            $mail->Password = $smtpConfig['password'] ?? (defined('SMTP_PASSWORD') ? SMTP_PASSWORD : '');
             $mail->SMTPAuth = $mail->Username !== '' && $mail->Password !== '';
 
-            $smtpEncryption = strtolower((string) $this->getSettingValue('smtp_encryption', defined('SMTP_SECURE') ? SMTP_SECURE : 'ssl'));
+            $smtpEncryption = strtolower((string)($smtpConfig['encryption'] ?? (defined('SMTP_SECURE') ? SMTP_SECURE : 'tls')));
             if ($smtpEncryption === 'tls') {
                 $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
             } elseif ($smtpEncryption === 'ssl') {
@@ -91,7 +132,7 @@ class EmailHelper {
             }
             
             // Timeout settings to prevent hanging (like JLM)
-            $mail->Timeout = 20;
+            $mail->Timeout = 15;
             $mail->SMTPKeepAlive = false; // Don't keep connection alive
             $mail->SMTPOptions = [
                 'ssl' => [
@@ -112,7 +153,10 @@ class EmailHelper {
             // Recipients
             $mail->setFrom($effectiveFromEmail, $fromName);
             $mail->addAddress($to);
-            $mail->addReplyTo($this->getSettingValue('reply_to_email', defined('REPLY_TO_EMAIL') ? REPLY_TO_EMAIL : 'info@krosskhana.org'));
+            $replyTo = $this->getSettingValue('reply_to_email', defined('REPLY_TO_EMAIL') ? REPLY_TO_EMAIL : 'info@krosskhana.org');
+            if ($replyTo) {
+                $mail->addReplyTo($replyTo);
+            }
             
             // Content
             $mail->isHTML(true);
@@ -121,35 +165,44 @@ class EmailHelper {
             $mail->AltBody = strip_tags($content);
             
             $result = $mail->send();
-            error_log("Email sent successfully to: " . $to);
+            error_log("Email sent successfully via PHPMailer to: " . $to);
             return $result;
             
         } catch (Exception $e) {
-            error_log("PHPMailer Error for {$to}: " . $e->getMessage());
+            $err = isset($mail) && !empty($mail->ErrorInfo) ? $mail->ErrorInfo : $e->getMessage();
+            $this->lastError = $err;
+            error_log("PHPMailer Error for {$to}: " . $err);
             return false;
         }
     }
     
     /**
-     * Send email using basic SMTP (fallback)
+     * Send email using native PHP mail() (fallback)
      */
     private function sendViaBasicSMTP($to, $subject, $content, $fromName, $fromEmail) {
-        // This is a basic implementation - in production, you should use PHPMailer
-        // or another robust email library
+        $safeFrom = $fromEmail ?: (defined('FROM_EMAIL') ? FROM_EMAIL : 'info@krosskhana.org');
+        $replyTo = $this->getSettingValue('reply_to_email', defined('REPLY_TO_EMAIL') ? REPLY_TO_EMAIL : $safeFrom);
         
         $headers = [
             'MIME-Version: 1.0',
             'Content-Type: text/html; charset=UTF-8',
-            'From: ' . $fromName . ' <' . $fromEmail . '>',
-            'Reply-To: ' . ($this->settings['reply_to_email'] ?? 'info@krosskhana.org'),
-            'X-Mailer: Krosskhana Newsletter System'
+            'From: ' . $fromName . ' <' . $safeFrom . '>',
+            'Reply-To: ' . $replyTo,
+            'X-Mailer: Krosskhana Mail System'
         ];
         
-        $result = mail($to, $subject, $content, implode("\r\n", $headers));
+        $headerStr = implode("\r\n", $headers);
+        $result = @mail($to, $subject, $content, $headerStr, '-f' . $safeFrom);
+        if (!$result) {
+            $result = @mail($to, $subject, $content, $headerStr);
+        }
         if ($result) {
             error_log("Email sent via PHP mail() to: " . $to);
         } else {
             error_log("Failed to send email via PHP mail() to: " . $to);
+            if ($this->lastError === '') {
+                $this->lastError = 'Native PHP mail() returned false.';
+            }
         }
         return $result;
     }

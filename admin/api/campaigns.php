@@ -481,7 +481,8 @@ function handleSendSingleEmail($pdo, $data) {
         sendJSONResponse(['status' => 'success', 'message' => "Email sent successfully to {$email}."]);
     }
 
-    sendJSONResponse(['status' => 'error', 'message' => 'Failed to deliver email. Confirm SMTP settings in Settings and try again.'], 500);
+    $err = $emailHelper->getLastError();
+    sendJSONResponse(['status' => 'error', 'message' => 'Failed to deliver email' . ($err ? ": {$err}" : '. Confirm SMTP settings in Settings and try again.')], 500);
 }
 
 function generateTrackingToken() {

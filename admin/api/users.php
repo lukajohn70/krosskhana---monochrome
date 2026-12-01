@@ -88,11 +88,12 @@ function sendAdminInvitationEmail($pdo, $email, $fullName, $role, $inviteUrl, $i
     );
 
     $emailHelper = new EmailHelper($pdo);
-    return $emailHelper->sendEmail(
+    $sent = $emailHelper->sendEmail(
         $email,
         'Invitation: Set up your Krosskhana Admin profile',
         $wrapped
     );
+    return [$sent, $emailHelper->getLastError()];
 }
 
 function handleListAdmins($pdo) {
@@ -177,14 +178,15 @@ function handleInviteAdmin($pdo, $data) {
         $invStmt->execute([$adminId, $email, $role, $tokenHash, $inviterId]);
 
         $inviteUrl = buildAdminInviteUrl($rawToken);
-        $emailSent = sendAdminInvitationEmail($pdo, $email, $fullName, $role, $inviteUrl, getCurrentAdminUsername());
+        [$emailSent, $emailError] = sendAdminInvitationEmail($pdo, $email, $fullName, $role, $inviteUrl, getCurrentAdminUsername());
 
         sendJSONResponse([
             'status' => 'success',
             'message' => $emailSent
                 ? "Invitation sent to {$email}."
-                : "Admin invite created for {$email}, but SMTP delivery failed. Copy the setup link below to share manually.",
+                : "Admin invite created for {$email}, but email delivery failed" . ($emailError ? " ({$emailError})" : "") . ". Copy the link below.",
             'email_sent' => (bool)$emailSent,
+            'email_error' => $emailError,
             'invite_url' => $inviteUrl,
         ]);
     } catch (PDOException $e) {
@@ -219,14 +221,15 @@ function handleResendInvite($pdo, $data) {
         $invStmt->execute([$adminId, $user['email'], $user['role'], $tokenHash, (int)(getCurrentAdminId() ?: 1)]);
 
         $inviteUrl = buildAdminInviteUrl($rawToken);
-        $emailSent = sendAdminInvitationEmail($pdo, $user['email'], $user['full_name'] ?? '', $user['role'], $inviteUrl, getCurrentAdminUsername());
+        [$emailSent, $emailError] = sendAdminInvitationEmail($pdo, $user['email'], $user['full_name'] ?? '', $user['role'], $inviteUrl, getCurrentAdminUsername());
 
         sendJSONResponse([
             'status' => 'success',
             'message' => $emailSent
                 ? "Invitation re-sent to {$user['email']}."
-                : "New invite link created for {$user['email']}, but email delivery failed. Copy the link below.",
+                : "New invite link created for {$user['email']}, but email delivery failed" . ($emailError ? " ({$emailError})" : "") . ". Copy the link below.",
             'email_sent' => (bool)$emailSent,
+            'email_error' => $emailError,
             'invite_url' => $inviteUrl,
         ]);
     } catch (PDOException $e) {
