@@ -93,9 +93,14 @@ if ($pdo) {
     <?php include 'includes/sidebar.php'; ?>
     
             <!-- Page Header -->
-            <div class="mb-8">
-                <h1 class="text-3xl font-bold text-gray-900 font-orbitron">Admin Settings</h1>
-                <p class="text-gray-600 mt-2">Manage your account settings and preferences</p>
+            <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 font-orbitron">Admin Settings</h1>
+                    <p class="text-gray-600 mt-2">Manage your account settings and preferences</p>
+                </div>
+                <a href="users.php" class="inline-flex items-center px-4 py-2.5 bg-gradient-to-r from-gray-700 to-gray-900 hover:from-gray-800 hover:to-black text-white rounded-lg text-sm font-medium transition-all duration-300 shadow-lg">
+                    <i class="fas fa-user-plus mr-2"></i>Manage &amp; Invite Admins
+                </a>
             </div>
 
             <!-- Settings Grid -->

@@ -33,6 +33,10 @@ function ensureCoreTables(PDO $pdo) {
 
         $cols = $pdo->query("SHOW COLUMNS FROM admin_users")->fetchAll(PDO::FETCH_COLUMN);
         $missingCols = [
+            'full_name' => "ALTER TABLE admin_users ADD COLUMN full_name VARCHAR(150) NULL AFTER username",
+            'phone' => "ALTER TABLE admin_users ADD COLUMN phone VARCHAR(50) NULL AFTER email",
+            'invited_by' => "ALTER TABLE admin_users ADD COLUMN invited_by INT NULL AFTER role",
+            'invite_status' => "ALTER TABLE admin_users ADD COLUMN invite_status ENUM('active', 'pending') NOT NULL DEFAULT 'active' AFTER is_active",
             'two_factor_secret' => "ALTER TABLE admin_users ADD COLUMN two_factor_secret VARCHAR(255) NULL AFTER role",
             'two_factor_enabled' => "ALTER TABLE admin_users ADD COLUMN two_factor_enabled TINYINT(1) NOT NULL DEFAULT 0 AFTER two_factor_secret",
             'two_factor_confirmed_at' => "ALTER TABLE admin_users ADD COLUMN two_factor_confirmed_at DATETIME NULL AFTER two_factor_enabled",
@@ -64,7 +68,7 @@ function ensureCoreTables(PDO $pdo) {
         error_log('ensureCoreTables: admin_users error: ' . $e->getMessage());
     }
 
-    // 2. password_resets
+    // 2. password_resets & admin_invitations
     try {
         $pdo->exec("
         CREATE TABLE IF NOT EXISTS password_resets (
@@ -80,8 +84,25 @@ function ensureCoreTables(PDO $pdo) {
             INDEX idx_email (email)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         ");
+
+        $pdo->exec("
+        CREATE TABLE IF NOT EXISTS admin_invitations (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            admin_id INT NOT NULL,
+            email VARCHAR(255) NOT NULL,
+            role ENUM('admin', 'moderator') NOT NULL DEFAULT 'admin',
+            token_hash VARCHAR(255) NOT NULL,
+            invited_by INT NULL,
+            expires_at DATETIME NOT NULL,
+            accepted_at DATETIME NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_token_hash (token_hash),
+            INDEX idx_email (email),
+            INDEX idx_admin_id (admin_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        ");
     } catch (Throwable $e) {
-        error_log('ensureCoreTables: password_resets error: ' . $e->getMessage());
+        error_log('ensureCoreTables: password_resets/admin_invitations error: ' . $e->getMessage());
     }
 
     // 3. events

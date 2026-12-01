@@ -20,6 +20,10 @@ if (isset($_GET['reset']) && $_GET['reset'] === 'success') {
     $successMessage = 'Your password has been reset successfully. Please sign in with your new password.';
 }
 
+if (isset($_GET['invited']) && $_GET['invited'] === '1') {
+    $successMessage = 'Your admin profile is set up! Please sign in with your credentials to complete 2FA setup.';
+}
+
 // Handle login form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $identifier = sanitizeInput($_POST['username'] ?? '');

@@ -179,8 +179,11 @@ if ($pdo) {
                             <option value="active">Active</option>
                             <option value="unsubscribed">Unsubscribed</option>
                         </select>
+                        <button type="button" onclick="openSingleEmailModal()" class="bg-gradient-to-r from-gray-700 to-gray-900 hover:from-gray-800 hover:to-black text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 transform hover:scale-105 shadow-lg inline-flex items-center">
+                            <i class="fas fa-paper-plane mr-2"></i>Send Single Email
+                        </button>
                         <a href="campaigns.php" class="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 transform hover:scale-105 shadow-lg inline-flex items-center">
-                            <i class="fas fa-paper-plane mr-2"></i>Send Campaign
+                            <i class="fas fa-bullhorn mr-2"></i>Send Campaign
                         </a>
                         <button onclick="exportNewsletter()" class="bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 transform hover:scale-105 shadow-lg">
                             <i class="fas fa-download mr-2"></i>Export
@@ -348,6 +351,10 @@ if ($pdo) {
                         ${new Date(sub.created_at).toLocaleDateString()}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button type="button" data-email="${(sub.email || '').replace(/"/g, '&quot;')}" data-name="${(sub.name || '').replace(/"/g, '&quot;')}" onclick="openSingleEmailModal(this.dataset.email, this.dataset.name)"
+                            class="text-red-600 hover:text-red-800 mr-3 transition-colors duration-300">
+                            <i class="fas fa-envelope mr-1"></i>Email
+                        </button>
                         <button onclick="updateStatus(${sub.id}, '${sub.status === 'active' ? 'unsubscribed' : 'active'}')" 
                             class="text-gray-500 hover:text-gray-900 mr-3 transition-colors duration-300">
                             ${sub.status === 'active' ? 'Unsubscribe' : 'Activate'}
@@ -776,6 +783,8 @@ if ($pdo) {
         }
     </script>
     </div>
+
+    <?php include 'includes/single-email-modal.php'; ?>
 
     <!-- Sidebar JavaScript -->
     <script src="includes/sidebar.js"></script>

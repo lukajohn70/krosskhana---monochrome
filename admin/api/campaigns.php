@@ -14,6 +14,62 @@ if (!$pdo) {
     sendJSONResponse(['status' => 'error', 'message' => 'Database connection failed'], 500);
 }
 
+ensureCampaignTablesSchema($pdo);
+
+function ensureCampaignTablesSchema($pdo) {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+
+    try {
+        $campaignCols = $pdo->query("SHOW COLUMNS FROM campaigns")->fetchAll(PDO::FETCH_COLUMN);
+        $alterCampaign = [];
+        if (!in_array('target_audience', $campaignCols, true)) {
+            $alterCampaign[] = "ADD COLUMN target_audience TEXT NULL";
+        }
+        if (!in_array('scheduled_at', $campaignCols, true)) {
+            $alterCampaign[] = "ADD COLUMN scheduled_at TIMESTAMP NULL DEFAULT NULL";
+        } else {
+            $alterCampaign[] = "MODIFY COLUMN scheduled_at TIMESTAMP NULL DEFAULT NULL";
+        }
+        if (!in_array('sent_at', $campaignCols, true)) {
+            $alterCampaign[] = "ADD COLUMN sent_at TIMESTAMP NULL DEFAULT NULL";
+        } else {
+            $alterCampaign[] = "MODIFY COLUMN sent_at TIMESTAMP NULL DEFAULT NULL";
+        }
+        if (!in_array('total_recipients', $campaignCols, true)) {
+            $alterCampaign[] = "ADD COLUMN total_recipients INT DEFAULT 0";
+        }
+        if (!in_array('created_by', $campaignCols, true)) {
+            $alterCampaign[] = "ADD COLUMN created_by INT DEFAULT 1";
+        }
+        if ($alterCampaign) {
+            $pdo->exec("ALTER TABLE campaigns " . implode(', ', $alterCampaign));
+        }
+    } catch (Throwable $e) {
+        error_log('ensureCampaignTablesSchema campaigns warning: ' . $e->getMessage());
+    }
+
+    try {
+        $recipientCols = $pdo->query("SHOW COLUMNS FROM campaign_recipients")->fetchAll(PDO::FETCH_COLUMN);
+        $alterRecipients = [];
+        if (!in_array('tracking_token', $recipientCols, true)) {
+            $alterRecipients[] = "ADD COLUMN tracking_token VARCHAR(255) NULL";
+        }
+        if (!in_array('sent_at', $recipientCols, true)) {
+            $alterRecipients[] = "ADD COLUMN sent_at TIMESTAMP NULL DEFAULT NULL";
+        } else {
+            $alterRecipients[] = "MODIFY COLUMN sent_at TIMESTAMP NULL DEFAULT NULL";
+        }
+        $alterRecipients[] = "MODIFY COLUMN status ENUM('pending', 'sent', 'delivered', 'opened', 'clicked', 'bounced', 'failed') DEFAULT 'pending'";
+        if ($alterRecipients) {
+            $pdo->exec("ALTER TABLE campaign_recipients " . implode(', ', $alterRecipients));
+        }
+    } catch (Throwable $e) {
+        error_log('ensureCampaignTablesSchema campaign_recipients warning: ' . $e->getMessage());
+    }
+}
+
 // Handle POST requests (create/update/send operations)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Check if it's JSON or form data
@@ -36,6 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             case 'preview_recipients':
                 handlePreviewRecipients($pdo, $input);
                 break;
+
+            case 'send_single':
+                handleSendSingleEmail($pdo, $input);
+                break;
                 
             default:
                 sendJSONResponse(['status' => 'error', 'message' => 'Invalid action'], 400);
@@ -46,6 +106,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         if ($action === 'create') {
             handleCreateCampaign($pdo, $_POST);
+        } elseif ($action === 'send_single') {
+            handleSendSingleEmail($pdo, $_POST);
         } else {
             sendJSONResponse(['status' => 'error', 'message' => 'Invalid action'], 400);
         }
@@ -139,7 +201,7 @@ function handleCreateCampaign($pdo, $data) {
             $campaignId = $pdo->lastInsertId();
             
             // If sending immediately, start the send process
-            if ($status === 'draft' && $data['send_type'] === 'now') {
+            if ($status === 'draft' && ($data['send_type'] ?? '') === 'now') {
                 $sendResult = processCampaignSend($pdo, $campaignId);
                 sendJSONResponse([
                     'status' => $sendResult['success'] ? 'success' : 'error',
@@ -156,7 +218,8 @@ function handleCreateCampaign($pdo, $data) {
             sendJSONResponse(['status' => 'error', 'message' => 'Failed to create campaign'], 500);
         }
     } catch (PDOException $e) {
-        sendJSONResponse(['status' => 'error', 'message' => 'Database error'], 500);
+        error_log('Campaign create error: ' . $e->getMessage());
+        sendJSONResponse(['status' => 'error', 'message' => 'Database error: ' . $e->getMessage()], 500);
     }
 }
 
@@ -194,7 +257,8 @@ function handleDeleteCampaign($pdo, $data) {
             sendJSONResponse(['status' => 'error', 'message' => 'Failed to delete campaign'], 500);
         }
     } catch (PDOException $e) {
-        sendJSONResponse(['status' => 'error', 'message' => 'Database error'], 500);
+        error_log('Campaign delete error: ' . $e->getMessage());
+        sendJSONResponse(['status' => 'error', 'message' => 'Database error: ' . $e->getMessage()], 500);
     }
 }
 
@@ -376,11 +440,49 @@ function processCampaignSend($pdo, $campaignId) {
         ];
     } catch (PDOException $e) {
         error_log('Campaign send error: ' . $e->getMessage());
-        return ['success' => false, 'message' => 'Database error while sending campaign', 'recipient_count' => 0, 'sent_count' => 0, 'failed_count' => 0];
+        try {
+            $pdo->prepare("UPDATE campaigns SET status = 'draft' WHERE id = ? AND status = 'sending'")->execute([$campaignId]);
+        } catch (Throwable $ignore) {}
+        return ['success' => false, 'message' => 'Database error while sending campaign: ' . $e->getMessage(), 'recipient_count' => 0, 'sent_count' => 0, 'failed_count' => 0];
     }
 }
 
 
+
+function handleSendSingleEmail($pdo, $data) {
+    $email = trim($data['email'] ?? '');
+    $recipientName = trim($data['recipient_name'] ?? '');
+    $subject = trim($data['subject'] ?? '');
+    $content = trim($data['content'] ?? '');
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        sendJSONResponse(['status' => 'error', 'message' => 'Please enter a valid recipient email address.'], 400);
+    }
+    if ($subject === '' || $content === '') {
+        sendJSONResponse(['status' => 'error', 'message' => 'Subject and message content are required.'], 400);
+    }
+
+    require_once __DIR__ . '/../../includes/email-helper.php';
+    $emailHelper = new EmailHelper($pdo);
+
+    $formattedContent = ($content === strip_tags($content))
+        ? '<p>' . nl2br(htmlspecialchars($content)) . '</p>'
+        : $content;
+
+    $html = getCampaignTemplate($subject, $formattedContent);
+    $html = str_replace(
+        ['{{name}}', '{{email}}', '{{subject}}', '{{unsubscribe_url}}', '{{web_version_url}}'],
+        [htmlspecialchars($recipientName !== '' ? $recipientName : 'Friend'), htmlspecialchars($email), htmlspecialchars($subject), getUnsubscribeUrl($email), rtrim(SITE_URL, '/')],
+        $html
+    );
+
+    $sent = $emailHelper->sendEmail($email, $subject, $html);
+    if ($sent) {
+        sendJSONResponse(['status' => 'success', 'message' => "Email sent successfully to {$email}."]);
+    }
+
+    sendJSONResponse(['status' => 'error', 'message' => 'Failed to deliver email. Confirm SMTP settings in Settings and try again.'], 500);
+}
 
 function generateTrackingToken() {
     return bin2hex(random_bytes(32));

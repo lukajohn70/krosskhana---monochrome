@@ -83,6 +83,11 @@
                 <i class="fas fa-bullhorn mr-2 lg:mr-3 text-sm lg:text-base"></i>
                 <span class="font-medium text-sm lg:text-base">Campaigns</span>
             </a>
+
+            <a href="users.php" class="flex items-center px-3 py-2 lg:px-4 lg:py-3 text-gray-300 rounded-lg transition-all duration-300 hover:bg-gray-800/50 hover:text-white hover:shadow-lg <?php echo basename($_SERVER['PHP_SELF']) == 'users.php' ? 'text-white bg-gray-800/50 border border-gray-700/50' : ''; ?>">
+                <i class="fas fa-user-shield mr-2 lg:mr-3 text-sm lg:text-base"></i>
+                <span class="font-medium text-sm lg:text-base">Admins</span>
+            </a>
             
             <a href="settings.php" class="flex items-center px-3 py-2 lg:px-4 lg:py-3 text-gray-300 rounded-lg transition-all duration-300 hover:bg-gray-800/50 hover:text-white hover:shadow-lg <?php echo basename($_SERVER['PHP_SELF']) == 'settings.php' ? 'text-white bg-gray-800/50 border border-gray-700/50' : ''; ?>">
                 <i class="fas fa-cog mr-2 lg:mr-3 text-sm lg:text-base"></i>
