@@ -74,7 +74,10 @@ if (empty($buttonLink) && ($isKojoEvent || $isUpcoming)) {
 $buttonText = htmlspecialchars($event['button_text'] ?: ($isUpcoming ? 'Get Tickets Now' : 'View Highlights'));
 $isExternalLink = !empty($buttonLink) && (strpos($buttonLink, 'http://') === 0 || strpos($buttonLink, 'https://') === 0);
 $gradient = !empty($event['gradient_theme']) ? $event['gradient_theme'] : 'from-white to-gray-300';
-$eventDate = $event['event_date'];
+$eventDate = trim((string)($event['event_date'] ?? ''));
+if ($isKojoEvent && (empty($eventDate) || $eventDate === '2026-12-05')) {
+    $eventDate = '2026-12-05T15:00:00+01:00';
+}
 $venueText = $isKojoEvent ? "1209 Shehu Yar'Adua Way, Mabushi, Abuja" : 'Abuja, Nigeria';
 
 // Build canonical URL for OpenGraph
@@ -570,8 +573,8 @@ $absoluteImageUrl = (strpos($imageUrl, 'http') === 0) ? $imageUrl : (rtrim(SITE_
     function shareEvent() {
         if (navigator.share) {
             navigator.share({
-                title: '<?php echo addslashes($title); ?> - Krosskhana',
-                text: '<?php echo addslashes(substr($description, 0, 100)); ?>',
+                title: <?php echo json_encode(($event['title'] ?? 'Event') . ' - Krosskhana'); ?>,
+                text: <?php echo json_encode(mb_substr(trim(preg_replace('/\s+/', ' ', $event['description'] ?? '')), 0, 100)); ?>,
                 url: window.location.href,
             }).catch(console.error);
         } else {
@@ -580,39 +583,50 @@ $absoluteImageUrl = (strpos($imageUrl, 'http') === 0) ? $imageUrl : (rtrim(SITE_
     }
 
     // Countdown Clock script
-    const countdownContainer = document.getElementById('countdown-timer');
-    if (countdownContainer) {
-        const targetDateStr = countdownContainer.getAttribute('data-target');
-        if (targetDateStr) {
-            const targetDate = new Date(targetDateStr).getTime();
+    (function initEventCountdown() {
+        const countdownContainer = document.getElementById('countdown-timer');
+        if (!countdownContainer) return;
 
-            function updateCountdown() {
-                const now = new Date().getTime();
-                const diff = targetDate - now;
+        const rawTarget = (countdownContainer.getAttribute('data-target') || '').trim();
+        if (!rawTarget) return;
 
-                if (diff <= 0) {
-                    document.getElementById('cd-days').textContent = '00';
-                    document.getElementById('cd-hours').textContent = '00';
-                    document.getElementById('cd-minutes').textContent = '00';
-                    document.getElementById('cd-seconds').textContent = '00';
-                    return;
-                }
+        const normalizedTarget = /^\d{4}-\d{2}-\d{2}$/.test(rawTarget)
+            ? rawTarget + 'T15:00:00+01:00'
+            : rawTarget;
+        const targetDate = new Date(normalizedTarget).getTime();
+        if (Number.isNaN(targetDate)) return;
 
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        const daysEl = document.getElementById('cd-days');
+        const hoursEl = document.getElementById('cd-hours');
+        const minutesEl = document.getElementById('cd-minutes');
+        const secondsEl = document.getElementById('cd-seconds');
 
-                document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
-                document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
-                document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
-                document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        function updateCountdown() {
+            const now = Date.now();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                if (daysEl) daysEl.textContent = '00';
+                if (hoursEl) hoursEl.textContent = '00';
+                if (minutesEl) minutesEl.textContent = '00';
+                if (secondsEl) secondsEl.textContent = '00';
+                return;
             }
 
-            updateCountdown();
-            setInterval(updateCountdown, 1000);
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            if (daysEl) daysEl.textContent = String(days).padStart(2, '0');
+            if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+            if (minutesEl) minutesEl.textContent = String(minutes).padStart(2, '0');
+            if (secondsEl) secondsEl.textContent = String(seconds).padStart(2, '0');
         }
-    }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    })();
 
     // Event Page Mailing List Signup Form
     const eventNewsletterForm = document.getElementById('event-newsletter-form');

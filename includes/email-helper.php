@@ -103,8 +103,14 @@ class EmailHelper {
             
 
             
+            // Ensure From matches authenticated SMTP mailbox when legacy noreply placeholder is stored in DB settings
+            $effectiveFromEmail = $fromEmail;
+            if ($mail->SMTPAuth && !empty($mail->Username) && strcasecmp($effectiveFromEmail, 'noreply@krosskhana.org') === 0) {
+                $effectiveFromEmail = defined('FROM_EMAIL') ? FROM_EMAIL : $mail->Username;
+            }
+
             // Recipients
-            $mail->setFrom($fromEmail, $fromName);
+            $mail->setFrom($effectiveFromEmail, $fromName);
             $mail->addAddress($to);
             $mail->addReplyTo($this->getSettingValue('reply_to_email', defined('REPLY_TO_EMAIL') ? REPLY_TO_EMAIL : 'info@krosskhana.org'));
             
@@ -119,7 +125,7 @@ class EmailHelper {
             return $result;
             
         } catch (Exception $e) {
-            error_log("PHPMailer Error: " . $e->getMessage());
+            error_log("PHPMailer Error for {$to}: " . $e->getMessage());
             return false;
         }
     }

@@ -10,9 +10,8 @@ require_once __DIR__ . '/config.php';
 // Change this to your preferred email address to receive admin notifications
 define('ADMIN_NOTIFICATION_EMAIL', 'info@krosskhana.org');
 
-// Noreply email address for user confirmations
-// This should be a valid email address that users can't reply to
-define('NOREPLY_EMAIL', 'noreply@krosskhana.org');
+// Noreply / sender email address for user confirmations (matches authenticated SMTP sender)
+define('NOREPLY_EMAIL', defined('FROM_EMAIL') ? FROM_EMAIL : 'info@krosskhana.org');
 
 // Reply-to email address
 // This is where users' replies will be sent
