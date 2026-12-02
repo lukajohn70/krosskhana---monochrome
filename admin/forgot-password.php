@@ -69,40 +69,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
 
                     // Email content
+                    require_once __DIR__ . '/../includes/email-templates.php';
                     $subject = "Reset Your Krosskhana Admin Password";
-                    $emailBody = '
-                    <!DOCTYPE html>
-                    <html>
-                    <head>
-                        <meta charset="utf-8">
-                        <style>
-                            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #0b0f17; color: #ffffff; padding: 20px; }
-                            .container { max-width: 560px; margin: 0 auto; background: #161e2e; border: 1px solid #2d3748; border-radius: 16px; padding: 32px; }
-                            .header { text-align: center; margin-bottom: 24px; }
-                            .btn { display: inline-block; background: linear-gradient(135deg, #ffffff, #d1d5db); color: #000000 !important; font-weight: bold; text-decoration: none; padding: 14px 28px; border-radius: 10px; margin: 20px 0; }
-                            .footer { margin-top: 32px; font-size: 12px; color: #9ca3af; text-align: center; }
-                            .note { font-size: 12px; color: #94a3b8; word-break: break-all; }
-                        </style>
-                    </head>
-                    <body>
-                        <div class="container">
-                            <div class="header">
-                                <h2 style="color:#ffffff; margin:0 0 8px 0; font-size:24px;">Password Reset Request</h2>
-                                <p style="color:#9ca3af; font-size:14px; margin:0;">Krosskhana Motorsports Admin Portal</p>
-                            </div>
-                            <p style="color:#e5e7eb; font-size:15px;">Hello <strong>' . htmlspecialchars($user['username']) . '</strong>,</p>
-                            <p style="color:#cbd5e1; font-size:14px; line-height:1.5;">We received a request to reset your password. Click the button below to set a new password. This link is valid for 1 hour.</p>
-                            <div style="text-align: center;">
-                                <a href="' . htmlspecialchars($resetUrl) . '" class="btn">Reset My Password</a>
-                            </div>
-                            <p class="note">If the button does not work, copy and paste this link into your browser:<br>' . htmlspecialchars($resetUrl) . '</p>
-                            <p style="color:#94a3b8; font-size:13px; margin-top:20px;">If you did not request a password reset, you can safely ignore this email. Your account remains secure.</p>
-                            <div class="footer">
-                                &copy; ' . date('Y') . ' Krosskhana Motorsports. All rights reserved.
-                            </div>
+                    $innerBody = '
+                        <p style="color:#e5e5e5; font-size:15px;">Hello <strong style="color:#ffffff;">' . htmlspecialchars($user['username']) . '</strong>,</p>
+                        <p style="color:#d4d4d4; font-size:14px; line-height:1.6;">We received a request to reset your Krosskhana Admin password. Click the button below to set a new password. This link is valid for <strong style="color:#ffffff;">1 hour</strong>.</p>
+                        <div style="text-align:center; margin:28px 0;">
+                            <a href="' . htmlspecialchars($resetUrl) . '" style="display:inline-block; background-color:#dc2626; color:#ffffff; font-family:\'Orbitron\', Arial, sans-serif; font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; text-decoration:none; padding:14px 30px; border-radius:10px;">
+                                Reset My Password
+                            </a>
                         </div>
-                    </body>
-                    </html>';
+                        <p style="font-size:12px; color:#737373; word-break:break-all;">If the button does not work, copy and paste this link into your browser:<br><a href="' . htmlspecialchars($resetUrl) . '" style="color:#f87171;">' . htmlspecialchars($resetUrl) . '</a></p>
+                        <p style="color:#a3a3a3; font-size:13px; margin-top:20px;">If you did not request a password reset, you can safely ignore this email. Your account remains secure.</p>';
+                    $emailBody = getCompleteEmailTemplate('Password Reset Request', $innerBody);
 
                     $sent = sendEmail($user['email'], $subject, $emailBody, true);
 

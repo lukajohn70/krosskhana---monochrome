@@ -319,7 +319,8 @@ class EmailHelper {
      */
     public function testConfiguration($testEmail = 'info@krosskhana.org') {
         $subject = 'Email Configuration Test - ' . date('H:i:s');
-        $content = '<h1>Email Configuration Test</h1><p>This is a test email to verify your email configuration is working correctly.</p>';
+        $inner = '<p style="color:#e5e5e5;">This is a test email from <strong style="color:#ffffff;">Krosskhana Motorsports</strong> to verify your SMTP configuration, branding, and social links are delivering cleanly.</p>';
+        $content = getCompleteEmailTemplate('Email Configuration Test', $inner);
         
         return $this->sendEmail($testEmail, $subject, $content);
     }

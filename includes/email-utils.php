@@ -112,17 +112,17 @@ function sendAdminNotification($formType, $formData) {
     // Create content
     $content = '
     <div style="margin-bottom: 20px;">
-        <h2 style="color: #333; margin-bottom: 15px;">New ' . $formType . ' Submission</h2>
-        <p style="color: #666; margin-bottom: 20px;">Received on ' . date('F j, Y \a\t g:i A') . '</p>
+        <h2 style="color: #ffffff; margin-bottom: 12px;">New ' . htmlspecialchars($formType) . ' Submission</h2>
+        <p style="color: #a3a3a3; margin-bottom: 20px;">Received on ' . date('F j, Y \a\t g:i A') . '</p>
     </div>
     ' . getFormDataDisplay($formData) . '
     <div class="highlight">
-        <p style="margin: 0;"><strong>Next Steps:</strong></p>
-        <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+        <p style="margin: 0; color: #ffffff;"><strong>Next Steps:</strong></p>
+        <ul style="margin: 10px 0 0 0; padding-left: 20px; color: #d4d4d4;">
             <li>Review the submission details above</li>
             <li>Contact the client within 24 hours</li>
-            <li>Update the client on project status</li>
-            <li>Use the ticket number for reference</li>
+            <li>Update the client on status</li>
+            <li>Use the reference code above for tracking</li>
         </ul>
     </div>';
     
@@ -143,18 +143,17 @@ function sendConfirmationEmail($userEmail, $userName, $formType) {
     // Create content
     $content = '
     <div style="margin-bottom: 20px;">
-        <h2 style="color: #333; margin-bottom: 15px;">Thank You!</h2>
-        <p style="color: #666; margin-bottom: 20px;">Dear ' . $userName . ',</p>
-        <p>Thank you for your ' . $formType . '. We have received your message and will get back to you within 24 hours.</p>
+        <h2 style="color: #ffffff; margin-bottom: 12px;">Thank You!</h2>
+        <p style="color: #e5e5e5; margin-bottom: 16px;">Dear <strong style="color:#ffffff;">' . htmlspecialchars($userName) . '</strong>,</p>
+        <p style="color: #d4d4d4;">Thank you for your ' . htmlspecialchars($formType) . '. We have received your message and will get back to you within 24 hours.</p>
     </div>
     
     <div class="highlight">
-        <p style="margin: 0;"><strong>What happens next?</strong></p>
-        <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+        <p style="margin: 0; color: #ffffff;"><strong>What happens next?</strong></p>
+        <ul style="margin: 10px 0 0 0; padding-left: 20px; color: #d4d4d4;">
             <li>Our team will review your submission</li>
             <li>We\'ll contact you within 24 hours</li>
-            <li>We\'ll discuss your project requirements</li>
-            <li>We\'ll provide a detailed proposal</li>
+            <li>We\'ll share next steps directly via email</li>
         </ul>
     </div>
     
@@ -162,7 +161,7 @@ function sendConfirmationEmail($userEmail, $userName, $formType) {
         <a href="https://krosskhana.org" class="button">Visit Our Website</a>
     </div>
     
-    <p style="color: #666;">Best regards,<br><strong>The Krosskhana Team</strong></p>';
+    <p style="color: #d4d4d4;">Best regards,<br><strong style="color: #ffffff;">The Krosskhana Team</strong></p>';
     
     $message = getCompleteEmailTemplate("Thank You!", $content, $ticketNumber);
     
@@ -288,18 +287,16 @@ function sendWelcomeEmail($userEmail, $userName, $role) {
     // Create content
     $content = '
     <div style="margin-bottom: 20px;">
-        <h2 style="color: #333; margin-bottom: 15px;">Welcome to Krosskhana!</h2>
-        <p style="color: #666; margin-bottom: 20px;">Dear ' . $userName . ',</p>
-        <p>Welcome to Krosskhana! Your account has been successfully created as a <strong>' . $role . '</strong>.</p>
+        <h2 style="color: #ffffff; margin-bottom: 12px;">Welcome to Krosskhana!</h2>
+        <p style="color: #e5e5e5; margin-bottom: 16px;">Dear <strong style="color:#ffffff;">' . htmlspecialchars($userName) . '</strong>,</p>
+        <p style="color: #d4d4d4;">Welcome to Krosskhana Motorsports! Your account has been successfully created as <strong style="color:#f87171;">' . htmlspecialchars($role) . '</strong>.</p>
     </div>
     
     <div class="highlight">
-        <p style="margin: 0;"><strong>What you can do now:</strong></p>
-        <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+        <p style="margin: 0; color: #ffffff;"><strong>What you can do now:</strong></p>
+        <ul style="margin: 10px 0 0 0; padding-left: 20px; color: #d4d4d4;">
             <li>Log in to your account</li>
-            <li>Access exclusive content</li>
-            <li>Book consultations</li>
-            <li>Track your projects</li>
+            <li>Access exclusive motorsport &amp; lifestyle updates</li>
             <li>Connect with our team</li>
         </ul>
     </div>
@@ -308,8 +305,8 @@ function sendWelcomeEmail($userEmail, $userName, $role) {
         <a href="https://krosskhana.org" class="button">Get Started</a>
     </div>
     
-    <p style="color: #666;">If you have any questions, feel free to contact us anytime.</p>
-    <p style="color: #666;">Best regards,<br><strong>The Krosskhana Team</strong></p>';
+    <p style="color: #a3a3a3;">If you have any questions, feel free to contact us anytime.</p>
+    <p style="color: #d4d4d4;">Best regards,<br><strong style="color: #ffffff;">The Krosskhana Team</strong></p>';
     
     $message = getCompleteEmailTemplate("Welcome to Krosskhana!", $content, $ticketNumber);
     
@@ -348,32 +345,22 @@ function sendContactReply($userEmail, $userName, $subject, $message, $ticketNumb
     // Create content
     $content = '
     <div style="margin-bottom: 20px;">
-        <h2 style="color: #333; margin-bottom: 15px;">Response from Krosskhana</h2>
-        <p style="color: #666; margin-bottom: 20px;">Dear ' . $userName . ',</p>
-        <p>Thank you for contacting Krosskhana. Here is our response to your inquiry:</p>
+        <h2 style="color: #ffffff; margin-bottom: 12px;">Response from Krosskhana</h2>
+        <p style="color: #e5e5e5; margin-bottom: 16px;">Dear <strong style="color:#ffffff;">' . htmlspecialchars($userName) . '</strong>,</p>
+        <p style="color: #d4d4d4;">Thank you for contacting Krosskhana Motorsports. Here is our response to your inquiry:</p>
     </div>';
     
-    // Add ticket number if provided
-    if ($ticketNumber) {
-        $content .= '
-        <div style="background: #e3f2fd; border: 2px solid #2196f3; border-radius: 8px; padding: 15px; margin: 20px 0; text-align: center;">
-            <h3 style="margin: 0 0 10px 0; color: #1976d2;">Reference Ticket</h3>
-            <p style="margin: 0; font-size: 18px; font-weight: bold; color: #2196f3; font-family: monospace;">' . $ticketNumber . '</p>
-            <p style="margin: 5px 0 0 0; font-size: 12px; color: #666;">Please keep this number for future reference</p>
-        </div>';
-    }
-    
     $content .= '
-    <div style="background-color: #f8f9fa; padding: 20px; border-left: 4px solid #007bff; margin: 20px 0;">
-        <p style="margin: 0; color: #333; line-height: 1.6;">' . nl2br(htmlspecialchars($message)) . '</p>
+    <div class="highlight">
+        <p style="margin: 0; color: #e5e5e5; line-height: 1.7;">' . nl2br(htmlspecialchars($message)) . '</p>
     </div>
     
     <div style="text-align: center; margin: 30px 0;">
-        <a href="https://krosskhana.org" style="display: inline-block; background: linear-gradient(135deg, #1b2299 0%, #e4306d 100%); color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; margin: 20px 0; font-weight: 600;">Visit Our Website</a>
+        <a href="https://krosskhana.org" class="button">Visit Our Website</a>
     </div>
     
-    <p style="color: #666;">If you have any further questions, please don\'t hesitate to contact us.</p>
-    <p style="color: #666;">Best regards,<br><strong>The Krosskhana Team</strong></p>';
+    <p style="color: #a3a3a3;">If you have any further questions, please don\'t hesitate to contact us.</p>
+    <p style="color: #d4d4d4;">Best regards,<br><strong style="color: #ffffff;">The Krosskhana Team</strong></p>';
     
     $emailMessage = getCompleteEmailTemplate("Response from Krosskhana", $content, $ticketNumber);
     
@@ -390,22 +377,22 @@ function sendNewsletterEmail($subscriberEmail, $firstName, $subject, $content) {
     // Create email content
     $emailContent = '
     <div style="margin-bottom: 20px;">
-        <h2 style="color: #333; margin-bottom: 15px;">' . htmlspecialchars($subject) . '</h2>
-        <p style="color: #666; margin-bottom: 20px;">Dear ' . $firstName . ',</p>
+        <h2 style="color: #ffffff; margin-bottom: 12px;">' . htmlspecialchars($subject) . '</h2>
+        <p style="color: #e5e5e5; margin-bottom: 16px;">Dear <strong style="color:#ffffff;">' . htmlspecialchars($firstName) . '</strong>,</p>
     </div>
     
-    <div style="color: #333; line-height: 1.6;">
+    <div style="color: #d4d4d4; line-height: 1.7;">
         ' . $personalizedContent . '
     </div>
     
     <div style="text-align: center; margin: 30px 0;">
-        <a href="https://krosskhana.org" class="button">Visit Our Website</a>
+        <a href="https://krosskhana.org" class="button">Visit Krosskhana</a>
     </div>
     
-    <div style="border-top: 1px solid #eee; padding-top: 20px; margin-top: 30px;">
-        <p style="color: #666; font-size: 12px;">
-            You received this email because you subscribed to our newsletter.<br>
-            <a href="https://krosskhana.org/unsubscribe?email=' . urlencode($subscriberEmail) . '" style="color: #007bff;">Unsubscribe</a>
+    <div style="border-top: 1px solid #262626; padding-top: 18px; margin-top: 28px;">
+        <p style="color: #737373; font-size: 12px;">
+            You received this email because you subscribed to the Krosskhana mailing list.<br>
+            <a href="https://krosskhana.org/unsubscribe.php?email=' . urlencode($subscriberEmail) . '" style="color: #f87171;">Unsubscribe</a>
         </p>
     </div>';
     
@@ -418,32 +405,5 @@ function sendNewsletterEmail($subscriberEmail, $firstName, $subject, $content) {
  * Send subscription confirmation email
  */
 function sendSubscriptionConfirmation($email, $firstName) {
-    $subject = "Welcome to Krosskhana Newsletter!";
-    
-    $content = '
-    <div style="margin-bottom: 20px;">
-        <h2 style="color: #333; margin-bottom: 15px;">Welcome to Krosskhana Newsletter!</h2>
-        <p style="color: #666; margin-bottom: 20px;">Dear ' . $firstName . ',</p>
-        <p>Thank you for subscribing to our newsletter! You\'ll now receive updates about our latest projects, industry insights, and exclusive offers.</p>
-    </div>
-    
-    <div class="highlight">
-        <p style="margin: 0;"><strong>What you\'ll receive:</strong></p>
-        <ul style="margin: 10px 0 0 0; padding-left: 20px;">
-            <li>Latest project updates and portfolio highlights</li>
-            <li>Industry insights and creative tips</li>
-            <li>Exclusive offers and promotions</li>
-            <li>Behind-the-scenes content</li>
-        </ul>
-    </div>
-    
-    <div style="text-align: center; margin: 30px 0;">
-        <a href="https://krosskhana.org" class="button">Explore Our Work</a>
-    </div>
-    
-    <p style="color: #666;">Best regards,<br><strong>The Krosskhana Team</strong></p>';
-    
-    $message = getCompleteEmailTemplate("Welcome to Krosskhana Newsletter!", $content);
-    
-    return sendEmail($email, $subject, $message);
+    return sendEmail($email, "Welcome to Krosskhana Newsletter!", getWelcomeTemplate($firstName, 'Welcome to the Krosskhana community!'));
 }

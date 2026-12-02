@@ -64,20 +64,26 @@ function sendAdminInvitationEmail($pdo, $email, $fullName, $role, $inviteUrl, $i
     $inviter = htmlspecialchars($inviterUsername ?: 'Krosskhana Admin');
 
     $bodyHtml = "
-        <p>Hello <strong>{$greetingName}</strong>,</p>
-        <p><strong>{$inviter}</strong> has invited you to join the <strong>Krosskhana Motorsports</strong> Admin Portal as a <strong>{$roleLabel}</strong>.</p>
-        <div style='background: #f8fafc; border-left: 4px solid #dc2626; padding: 18px; border-radius: 8px; margin: 20px 0;'>
-            <p style='margin: 0 0 8px 0; color: #111827; font-weight: 600;'>Complete Your Profile Setup</p>
-            <p style='margin: 0; color: #4b5563; font-size: 14px;'>Click the button below to choose your username, enter your full profile details, and set your password. This invitation link expires in <strong>72 hours</strong>.</p>
+        <p style='color:#e5e5e5; font-size:15px;'>Hello <strong style='color:#ffffff;'>{$greetingName}</strong>,</p>
+        <p style='color:#d4d4d4; font-size:14px;'>
+            <strong style='color:#ffffff;'>{$inviter}</strong> has invited you to join the <strong style='color:#ffffff;'>Krosskhana Motorsports</strong> Admin Portal as a <strong style='color:#f87171;'>{$roleLabel}</strong>.
+        </p>
+        <div style='background-color:#171920; border:1px solid #2a2d37; border-left:4px solid #dc2626; padding:20px; border-radius:10px; margin:22px 0;'>
+            <p style='margin:0 0 8px 0; color:#ffffff; font-family:\"Orbitron\", Arial, sans-serif; font-size:13px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase;'>
+                Complete Your Profile Setup
+            </p>
+            <p style='margin:0; color:#a3a3a3; font-size:14px; line-height:1.6;'>
+                Click the button below to choose your username, enter your profile details, and set your password. This invitation link expires in <strong style='color:#ffffff;'>72 hours</strong>.
+            </p>
         </div>
-        <div style='text-align: center; margin: 26px 0;'>
-            <a href='" . htmlspecialchars($inviteUrl) . "' style='background: #dc2626; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block;'>
+        <div style='text-align:center; margin:28px 0;'>
+            <a href='" . htmlspecialchars($inviteUrl) . "' style='display:inline-block; background-color:#dc2626; color:#ffffff; padding:14px 30px; text-decoration:none; border-radius:10px; font-family:\"Orbitron\", Arial, sans-serif; font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;'>
                 Set Up Your Admin Profile
             </a>
         </div>
-        <p style='color: #6b7280; font-size: 12px; word-break: break-all;'>
+        <p style='color:#737373; font-size:12px; word-break:break-all; line-height:1.6;'>
             If the button does not work, copy and paste this link into your browser:<br>
-            <a href='" . htmlspecialchars($inviteUrl) . "' style='color: #dc2626;'>" . htmlspecialchars($inviteUrl) . "</a>
+            <a href='" . htmlspecialchars($inviteUrl) . "' style='color:#f87171;'>" . htmlspecialchars($inviteUrl) . "</a>
         </p>
     ";
 

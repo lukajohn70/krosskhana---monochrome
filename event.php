@@ -59,7 +59,15 @@ if (!$event) {
 }
 
 // Prepare display values
-$isKojoEvent = (stripos($event['title'] ?? '', 'kojo') !== false || stripos($event['slug'] ?? '', 'kojo') !== false);
+$isKojoEvent = (
+    stripos($event['title'] ?? '', 'kojo') !== false ||
+    stripos($event['slug'] ?? '', 'kojo') !== false ||
+    stripos($event['title'] ?? '', 'grand finale') !== false ||
+    stripos($event['description'] ?? '', 'kojo') !== false ||
+    stripos($event['description'] ?? '', 'rave') !== false ||
+    ($event['event_date'] ?? '') === '2026-12-05' ||
+    (stripos($event['event_date_text'] ?? '', 'dec') !== false && stripos($event['event_date_text'] ?? '', '2026') !== false)
+);
 $title = htmlspecialchars($event['title']);
 $description = htmlspecialchars($event['description']);
 $eventType = $event['event_type'];
@@ -68,7 +76,13 @@ $badgeText = htmlspecialchars($event['badge_text'] ?: ($isUpcoming ? 'Upcoming E
 $dateText = htmlspecialchars($event['event_date_text'] ?: 'Date TBA');
 $imageUrl = !empty($event['image_url']) ? $event['image_url'] : ($isKojoEvent ? 'assets/images/events/kojoauto-show-26.jpg' : 'pictures/1.png');
 $buttonLink = trim($event['button_link'] ?? '');
-if (empty($buttonLink) && ($isKojoEvent || $isUpcoming)) {
+$pointsToParticipate = (
+    $buttonLink === '' ||
+    stripos($buttonLink, '#participate') !== false ||
+    $buttonLink === 'index.php' ||
+    $buttonLink === '/'
+);
+if ($pointsToParticipate && ($isKojoEvent || $isUpcoming)) {
     $buttonLink = 'https://tix.africa/discover/kojoautoshows';
 }
 $buttonText = htmlspecialchars($event['button_text'] ?: ($isUpcoming ? 'Get Tickets Now' : 'View Highlights'));

@@ -1110,6 +1110,24 @@ try {
                             $buttonText = !empty($event['button_text']) ? $event['button_text'] : 'View Details';
                             $slug = !empty($event['slug']) ? $event['slug'] : generateSlug($event['title']);
                             $buttonLink = trim($event['button_link'] ?? '');
+                            $isKojoEvent = (
+                                stripos($event['title'] ?? '', 'kojo') !== false ||
+                                stripos($slug, 'kojo') !== false ||
+                                stripos($event['title'] ?? '', 'grand finale') !== false ||
+                                stripos($event['description'] ?? '', 'kojo') !== false ||
+                                stripos($event['description'] ?? '', 'rave') !== false ||
+                                ($event['event_date'] ?? '') === '2026-12-05' ||
+                                (stripos($event['event_date_text'] ?? '', 'dec') !== false && stripos($event['event_date_text'] ?? '', '2026') !== false)
+                            );
+                            $pointsToParticipate = (
+                                $buttonLink === '' ||
+                                stripos($buttonLink, '#participate') !== false ||
+                                $buttonLink === 'index.php' ||
+                                $buttonLink === '/'
+                            );
+                            if ($isKojoEvent && $pointsToParticipate) {
+                                $buttonLink = 'https://tix.africa/discover/kojoautoshows';
+                            }
                             $isExternalLink = !empty($buttonLink) && (strpos($buttonLink, 'http://') === 0 || strpos($buttonLink, 'https://') === 0);
 
                             $eventJson = htmlspecialchars(json_encode([
@@ -1148,9 +1166,16 @@ try {
                                 <div class="p-6 flex-1 flex flex-col justify-between">
                                     <p class="text-gray-300 mb-6 leading-relaxed text-sm line-clamp-3"><?php echo htmlspecialchars($event['description']); ?></p>
                                     <div class="flex items-center gap-2">
-                                        <button onclick="event.stopPropagation(); openEventDetailsModal(<?php echo $eventJson; ?>)" class="flex-1 bg-gradient-to-r from-white to-gray-300 text-black font-bold py-3 rounded-xl hover:from-gray-100 hover:to-gray-400 transition-all duration-300 text-sm shadow">
-                                            <?php echo htmlspecialchars($buttonText); ?>
-                                        </button>
+                                        <?php if (!empty($buttonLink) && $isExternalLink): ?>
+                                            <a href="<?php echo htmlspecialchars($buttonLink); ?>" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold py-3 rounded-xl transition-all duration-300 text-sm shadow text-center inline-flex items-center justify-center gap-2">
+                                                <i class="fas fa-ticket-alt text-xs"></i>
+                                                <span><?php echo htmlspecialchars($buttonText); ?></span>
+                                            </a>
+                                        <?php else: ?>
+                                            <button onclick="event.stopPropagation(); openEventDetailsModal(<?php echo $eventJson; ?>)" class="flex-1 bg-gradient-to-r from-white to-gray-300 text-black font-bold py-3 rounded-xl hover:from-gray-100 hover:to-gray-400 transition-all duration-300 text-sm shadow">
+                                                <?php echo htmlspecialchars($buttonText); ?>
+                                            </button>
+                                        <?php endif; ?>
                                         <a href="event.php?slug=<?php echo urlencode($slug); ?>" onclick="event.stopPropagation()" class="px-3.5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/10 transition-colors" title="View Full Page">
                                             <i class="fas fa-external-link-alt text-xs"></i>
                                         </a>
@@ -1608,7 +1633,7 @@ try {
     </div> <!-- End of main-app -->
 
     <!-- Event Explanatory Modal -->
-    <div id="event-details-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md hidden transition-all duration-300">
+    <div id="event-details-modal" class="fixed inset-0 z-[10000] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md hidden transition-all duration-300">
         <div class="relative bg-gradient-to-b from-gray-900 via-gray-950 to-black rounded-3xl shadow-2xl max-w-3xl w-full border border-white/20 overflow-hidden my-8 animate-fade-in-up">
             <!-- Close Button -->
             <button onclick="closeEventDetailsModal()" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center border border-white/20 backdrop-blur-md transition-all shadow-lg" title="Close">

@@ -273,14 +273,16 @@ function handleSendReply($pdo, $input) {
         $safeReplyMessage = nl2br(htmlspecialchars($replyMessage, ENT_QUOTES, 'UTF-8'));
 
         $subject = 'Re: ' . ($contact['subject'] ?: 'Your inquiry');
-        $emailBody = "
-            <p>Hi {$safeName},</p>
-            <p>Thank you for contacting Krosskhana. Here is our response to your inquiry:</p>
-            <div style='background:#f8fafc;border-left:4px solid #4b5563;padding:16px;border-radius:8px;margin:16px 0;'>{$safeReplyMessage}</div>
-            <p style='margin-top:24px;'><strong>Your original subject:</strong> {$safeSubject}</p>
-            <div style='background:#f9fafb;border:1px solid #e5e7eb;padding:12px;border-radius:8px;margin:12px 0;'>{$safeOriginalMessage}</div>
-            <p>Best regards,<br>Krosskhana Team</p>
+        $innerBody = "
+            <p style='color:#e5e5e5;'>Hi <strong style='color:#ffffff;'>{$safeName}</strong>,</p>
+            <p style='color:#d4d4d4;'>Thank you for contacting Krosskhana Motorsports. Here is our response to your inquiry:</p>
+            <div style='background-color:#171920; border:1px solid #2a2d37; border-left:4px solid #dc2626; padding:18px; border-radius:10px; margin:18px 0; color:#ffffff;'>{$safeReplyMessage}</div>
+            <p style='margin-top:22px; color:#a3a3a3; font-size:13px;'><strong style='color:#ffffff;'>Your original subject:</strong> {$safeSubject}</p>
+            <div style='background-color:#13151b; border:1px solid #262626; padding:14px; border-radius:10px; margin:10px 0; color:#a3a3a3; font-size:13px;'>{$safeOriginalMessage}</div>
+            <p style='color:#d4d4d4; margin-top:20px;'>Best regards,<br><strong style='color:#ffffff;'>The Krosskhana Team</strong></p>
         ";
+        require_once __DIR__ . '/../../includes/email-templates.php';
+        $emailBody = getCompleteEmailTemplate($subject, $innerBody);
 
         $sent = $emailHelper->sendEmail(
             $contact['email'],

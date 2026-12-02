@@ -196,64 +196,29 @@ function createCorporateUserConfirmation($formData) {
     
     $interestsList = !empty($interests) ? implode(', ', $interests) : 'General Inquiry';
     
-    return "
-        <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
-            <h2 style='color: #1f2937; border-bottom: 3px solid #f97316; padding-bottom: 10px;'>
-                🚗 Corporate Partnership Inquiry Received
-            </h2>
-            
-            <p>Dear " . htmlspecialchars($formData['contact_person']) . ",</p>
-            
-            <p>Thank you for your interest in partnering with Krosskhana! We have received your corporate partnership inquiry and are excited to explore potential collaboration opportunities.</p>
-            
-            <div style='background: #f8fafc; border-left: 4px solid #f97316; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-                <h3 style='color: #1f2937; margin: 0 0 15px 0;'>📋 Your Inquiry Details</h3>
-                <p style='color: #6b7280; margin: 8px 0;'><strong>Company:</strong> " . htmlspecialchars($formData['company']) . "</p>
-                <p style='color: #6b7280; margin: 8px 0;'><strong>Contact Person:</strong> " . htmlspecialchars($formData['contact_person']) . "</p>
-                <p style='color: #6b7280; margin: 8px 0;'><strong>Role:</strong> " . htmlspecialchars($formData['role_title'] ?: 'Not specified') . "</p>
-                <p style='color: #6b7280; margin: 8px 0;'><strong>Email:</strong> " . htmlspecialchars($formData['email']) . "</p>
-                <p style='color: #6b7280; margin: 8px 0;'><strong>Phone:</strong> " . htmlspecialchars($formData['phone']) . "</p>
-                <p style='color: #6b7280; margin: 8px 0;'><strong>Areas of Interest:</strong> " . htmlspecialchars($interestsList) . "</p>
-                <p style='color: #6b7280; margin: 8px 0;'><strong>Submitted:</strong> " . date('F j, Y \a\t g:i A') . "</p>
-            </div>
-            
-            <h3>⏰ What Happens Next</h3>
-            <ul style='color: #4b5563; line-height: 1.7;'>
-                <li>Our partnership team will review your inquiry within 24-48 hours</li>
-                <li>We'll schedule an initial consultation call to discuss opportunities</li>
-                <li>We'll provide a detailed proposal based on your interests</li>
-                <li>We'll work together to create a mutually beneficial partnership</li>
-            </ul>
-            
-            <h3>🚀 Why Partner with Krosskhana?</h3>
-            <ul style='color: #4b5563; line-height: 1.7;'>
-                <li>Access to our passionate automotive enthusiast community</li>
-                <li>Exposure at high-profile racing events and exhibitions</li>
-                <li>Collaborative marketing and promotional opportunities</li>
-                <li>Innovative product testing and feedback channels</li>
-                <li>Long-term brand building and market expansion</li>
-            </ul>
-            
-            <h3>📞 Contact Information</h3>
-            <p style='color: #6b7280;'>
-                <strong>Partnership Team:</strong><br>
-                Email: partnerships@krosskhana.org<br>
-                Phone: +1 (555) 123-4567<br>
-                Website: www.krosskhana.org
-            </p>
-            
-            <p>We look forward to exploring this exciting partnership opportunity with you!</p>
-            
-            <p>Best regards,<br>
-            <strong>The Krosskhana Partnership Team</strong></p>
-            
-            <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;'>
-            <p style='font-size: 12px; color: #9ca3af;'>
-                This email was sent to " . htmlspecialchars($formData['email']) . " in response to your corporate partnership inquiry. 
-                If you have any questions, please contact us directly.
-            </p>
+    require_once __DIR__ . '/../includes/email-templates.php';
+    $inner = "
+        <p style='color:#e5e5e5;'>Dear <strong style='color:#ffffff;'>" . htmlspecialchars($formData['contact_person']) . "</strong>,</p>
+        <p style='color:#d4d4d4;'>Thank you for your interest in partnering with Krosskhana Motorsports! We have received your corporate partnership inquiry and look forward to exploring collaboration opportunities.</p>
+        <div style='background-color:#171920; border:1px solid #2a2d37; border-left:4px solid #dc2626; padding:20px; border-radius:10px; margin:20px 0;'>
+            <h3 style='color:#ffffff; margin:0 0 12px 0; font-size:14px; text-transform:uppercase;'>Your Inquiry Details</h3>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Company:</strong> " . htmlspecialchars($formData['company']) . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Contact Person:</strong> " . htmlspecialchars($formData['contact_person']) . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Role:</strong> " . htmlspecialchars($formData['role_title'] ?: 'Not specified') . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Email:</strong> " . htmlspecialchars($formData['email']) . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Phone:</strong> " . htmlspecialchars($formData['phone']) . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Areas of Interest:</strong> " . htmlspecialchars($interestsList) . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Submitted:</strong> " . date('F j, Y \a\t g:i A') . "</p>
         </div>
+        <h3 style='color:#ffffff; font-size:14px; text-transform:uppercase;'>What Happens Next</h3>
+        <ul style='color:#d4d4d4; line-height:1.7;'>
+            <li>Our partnership team will review your inquiry within 24–48 hours</li>
+            <li>We'll schedule an initial consultation call to discuss collaboration opportunities</li>
+            <li>We'll share a customized partnership proposal aligned with your brand goals</li>
+        </ul>
+        <p style='color:#d4d4d4;'>Best regards,<br><strong style='color:#ffffff;'>The Krosskhana Partnership Team</strong></p>
     ";
+    return getCompleteEmailTemplate('Corporate Partnership Inquiry Received', $inner);
 }
 
 /**
@@ -273,62 +238,29 @@ function createCorporateAdminNotification($formData) {
     
     $interestsList = !empty($interests) ? implode(', ', $interests) : 'General Inquiry';
     
-    return "
-        <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
-            <h2 style='color: #dc2626; border-bottom: 3px solid #dc2626; padding-bottom: 10px;'>
-                🚨 New Corporate Partnership Inquiry
-            </h2>
-            
-            <p><strong>Inquiry ID:</strong> #" . $formData['id'] . "</p>
-            <p><strong>Received:</strong> " . date('F j, Y \a\t g:i A') . "</p>
-            
-            <div style='background: #fef2f2; border: 1px solid #fecaca; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-                <h3 style='color: #991b1b; margin: 0 0 15px 0;'>🏢 Company Information</h3>
-                <p style='margin: 8px 0;'><strong>Company Name:</strong> " . htmlspecialchars($formData['company']) . "</p>
-                <p style='margin: 8px 0;'><strong>Contact Person:</strong> " . htmlspecialchars($formData['contact_person']) . "</p>
-                <p style='margin: 8px 0;'><strong>Role/Title:</strong> " . htmlspecialchars($formData['role_title'] ?: 'Not specified') . "</p>
-                <p style='margin: 8px 0;'><strong>Website/Social:</strong> " . htmlspecialchars($formData['website_social'] ?: 'Not provided') . "</p>
-            </div>
-            
-            <div style='background: #f0f9ff; border: 1px solid #bae6fd; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-                <h3 style='color: #0369a1; margin: 0 0 15px 0;'>📧 Contact Details</h3>
-                <p style='margin: 8px 0;'><strong>Email:</strong> " . htmlspecialchars($formData['email']) . "</p>
-                <p style='margin: 8px 0;'><strong>Phone:</strong> " . htmlspecialchars($formData['phone']) . "</p>
-            </div>
-            
-            <div style='background: #f0fdf4; border: 1px solid #bbf7d0; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-                <h3 style='color: #166534; margin: 0 0 15px 0;'>🎯 Areas of Interest</h3>
-                <p style='margin: 8px 0;'><strong>Primary Interests:</strong> " . htmlspecialchars($interestsList) . "</p>
-                " . ($formData['other_interest_text'] ? "<p style='margin: 8px 0;'><strong>Additional Details:</strong> " . htmlspecialchars($formData['other_interest_text']) . "</p>" : "") . "
-            </div>
-            
-            <h3>🚀 Recommended Actions</h3>
-            <ol style='color: #4b5563; line-height: 1.7;'>
-                <li>Review the inquiry details and company background</li>
-                <li>Research the company's market position and potential</li>
-                <li>Schedule an initial consultation call within 24-48 hours</li>
-                <li>Prepare a customized partnership proposal</li>
-                <li>Follow up with additional questions if needed</li>
-            </ol>
-            
-            <h3>📊 Partnership Potential Assessment</h3>
-            <ul style='color: #4b5563; line-height: 1.7;'>
-                <li><strong>Market Alignment:</strong> Evaluate fit with Krosskhana's target audience</li>
-                <li><strong>Resource Commitment:</strong> Assess company's investment capacity</li>
-                <li><strong>Long-term Vision:</strong> Consider alignment with company's growth plans</li>
-                <li><strong>Competitive Advantage:</strong> Identify unique value propositions</li>
-            </ul>
-            
-            <p><strong>Priority Level:</strong> <span style='color: #dc2626; font-weight: bold;'>HIGH</span> - Corporate inquiries require prompt response</p>
-            
-            <p>Please take action on this inquiry as soon as possible to maintain our professional reputation and maximize partnership opportunities.</p>
-            
-            <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;'>
-            <p style='font-size: 12px; color: #9ca3af;'>
-                This notification was automatically generated by the Krosskhana system. 
-                The inquiry has been saved to the database with ID #" . $formData['id'] . ".
-            </p>
+    require_once __DIR__ . '/../includes/email-templates.php';
+    $inner = "
+        <p style='color:#d4d4d4;'><strong style='color:#ffffff;'>Inquiry ID:</strong> #" . $formData['id'] . " &bull; <strong style='color:#ffffff;'>Received:</strong> " . date('F j, Y \a\t g:i A') . "</p>
+        <div style='background-color:#171920; border:1px solid #2a2d37; border-left:4px solid #dc2626; padding:20px; border-radius:10px; margin:20px 0;'>
+            <h3 style='color:#ffffff; margin:0 0 12px 0; font-size:14px; text-transform:uppercase;'>Company Information</h3>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Company Name:</strong> " . htmlspecialchars($formData['company']) . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Contact Person:</strong> " . htmlspecialchars($formData['contact_person']) . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Role/Title:</strong> " . htmlspecialchars($formData['role_title'] ?: 'Not specified') . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Website/Social:</strong> " . htmlspecialchars($formData['website_social'] ?: 'Not provided') . "</p>
+        </div>
+        <div style='background-color:#171920; border:1px solid #2a2d37; padding:20px; border-radius:10px; margin:20px 0;'>
+            <h3 style='color:#ffffff; margin:0 0 12px 0; font-size:14px; text-transform:uppercase;'>Contact &amp; Interests</h3>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Email:</strong> " . htmlspecialchars($formData['email']) . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Phone:</strong> " . htmlspecialchars($formData['phone']) . "</p>
+            <p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Primary Interests:</strong> " . htmlspecialchars($interestsList) . "</p>
+            " . ($formData['other_interest_text'] ? "<p style='color:#d4d4d4; margin:6px 0;'><strong style='color:#a3a3a3;'>Additional Details:</strong> " . htmlspecialchars($formData['other_interest_text']) . "</p>" : "") . "
+        </div>
+        <div style='margin:24px 0;'>
+            <a href='https://krosskhana.org/admin/corporate.php' style='background-color:#dc2626; color:#ffffff; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold; display:inline-block;'>
+                View in Admin Panel
+            </a>
         </div>
     ";
+    return getCompleteEmailTemplate('New Corporate Partnership Inquiry', $inner);
 }
 ?>

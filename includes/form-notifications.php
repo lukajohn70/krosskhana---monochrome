@@ -77,39 +77,30 @@ class FormNotificationSystem {
         
         // Create confirmation content
         $confirmationContent = "
-            <p>Dear " . htmlspecialchars($name) . ",</p>
+            <p style='color:#e5e5e5;'>Dear <strong style='color:#ffffff;'>" . htmlspecialchars($name) . "</strong>,</p>
             
-            <p>Thank you for contacting Krosskhana! We have received your message and will get back to you as soon as possible.</p>
+            <p style='color:#d4d4d4;'>Thank you for contacting Krosskhana Motorsports! We have received your message and will get back to you as soon as possible.</p>
             
-            <div style='background: #f8fafc; border-left: 4px solid #f97316; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-                <h3 style='color: #1f2937; margin: 0 0 10px 0;'>📋 Your Message Details</h3>
-                <p style='color: #6b7280; margin: 5px 0;'><strong>Subject:</strong> " . htmlspecialchars($subject) . "</p>
-                <p style='color: #6b7280; margin: 5px 0;'><strong>Inquiry Type:</strong> " . ucfirst(htmlspecialchars($inquiryType)) . "</p>
-                <p style='color: #6b7280; margin: 5px 0;'><strong>Submitted:</strong> " . date('F j, Y \a\t g:i A') . "</p>
+            <div style='background-color:#171920; border:1px solid #2a2d37; border-left:4px solid #dc2626; padding:20px; border-radius:10px; margin:20px 0;'>
+                <h3 style='color:#ffffff; margin:0 0 10px 0; font-size:14px; text-transform:uppercase;'>Your Message Details</h3>
+                <p style='color:#d4d4d4; margin:5px 0;'><strong style='color:#a3a3a3;'>Subject:</strong> " . htmlspecialchars($subject) . "</p>
+                <p style='color:#d4d4d4; margin:5px 0;'><strong style='color:#a3a3a3;'>Inquiry Type:</strong> " . ucfirst(htmlspecialchars($inquiryType)) . "</p>
+                <p style='color:#d4d4d4; margin:5px 0;'><strong style='color:#a3a3a3;'>Submitted:</strong> " . date('F j, Y \a\t g:i A') . "</p>
             </div>
             
-            <h3>📝 Your Message</h3>
-            <div style='background: #fef3c7; border: 1px solid #f59e0b; padding: 15px; border-radius: 8px; margin: 15px 0;'>
+            <h3 style='color:#ffffff; font-size:14px; text-transform:uppercase;'>Your Message</h3>
+            <div style='background-color:#13151b; border:1px solid #262626; padding:16px; border-radius:10px; margin:15px 0; color:#d4d4d4;'>
                 " . nl2br(htmlspecialchars($message)) . "
             </div>
             
-            <h3>⏰ What Happens Next</h3>
-            <ul style='color: #4b5563; line-height: 1.7;'>
+            <h3 style='color:#ffffff; font-size:14px; text-transform:uppercase;'>What Happens Next</h3>
+            <ul style='color:#d4d4d4; line-height:1.7;'>
                 <li>Our team will review your message within 24 hours</li>
                 <li>We'll respond to your inquiry as soon as possible</li>
-                <li>For urgent matters, please call us directly</li>
+                <li>Email us anytime at <a href='mailto:info@krosskhana.org' style='color:#f87171;'>info@krosskhana.org</a></li>
             </ul>
             
-            <h3>📞 Other Ways to Reach Us</h3>
-            <ul style='color: #4b5563; line-height: 1.7;'>
-                <li><strong>Phone:</strong> +1 (555) 123-4567</li>
-                <li><strong>Email:</strong> info@krosskhana.org</li>
-                <li><strong>Social Media:</strong> Follow us on Instagram, Twitter, and Facebook</li>
-            </ul>
-            
-            <p>Thank you for choosing Krosskhana!</p>
-            
-            <p>Best regards,<br><strong>The Krosskhana Team</strong></p>
+            <p style='color:#d4d4d4;'>Best regards,<br><strong style='color:#ffffff;'>The Krosskhana Team</strong></p>
         ";
         
         // Use confirmation template
@@ -141,56 +132,51 @@ class FormNotificationSystem {
         
         // Create admin notification content
         $notificationContent = "
-            <p>A new contact form submission has been received on the Krosskhana website.</p>
+            <p style='color:#d4d4d4;'>A new contact form submission has been received on the Krosskhana website.</p>
             
-            <div style='background: #fef2f2; border-left: 4px solid #ef4444; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-                <h3 style='color: #991b1b; margin: 0 0 15px 0;'>📧 New Contact Inquiry</h3>
-                <table style='width: 100%; border-collapse: collapse;'>
+            <div style='background-color:#171920; border:1px solid #2a2d37; border-left:4px solid #dc2626; padding:20px; border-radius:10px; margin:20px 0;'>
+                <h3 style='color:#ffffff; margin:0 0 14px 0; font-size:14px; text-transform:uppercase;'>New Contact Inquiry</h3>
+                <table style='width:100%; border-collapse:collapse;'>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Name:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . htmlspecialchars($name) . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600; width:120px;'>Name:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . htmlspecialchars($name) . "</td>
                     </tr>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Email:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . htmlspecialchars($email) . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600;'>Email:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . htmlspecialchars($email) . "</td>
                     </tr>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Phone:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . htmlspecialchars($phone) . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600;'>Phone:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . htmlspecialchars($phone) . "</td>
                     </tr>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Subject:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . htmlspecialchars($subject) . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600;'>Subject:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . htmlspecialchars($subject) . "</td>
                     </tr>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Inquiry Type:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . ucfirst(htmlspecialchars($inquiryType)) . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600;'>Inquiry Type:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . ucfirst(htmlspecialchars($inquiryType)) . "</td>
                     </tr>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Submitted:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . date('F j, Y \a\t g:i A') . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600;'>Submitted:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . date('F j, Y \a\t g:i A') . "</td>
                     </tr>
                 </table>
             </div>
             
-            <h3>💬 Message Content</h3>
-            <div style='background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; margin: 15px 0;'>
+            <h3 style='color:#ffffff; font-size:14px; text-transform:uppercase;'>Message Content</h3>
+            <div style='background-color:#13151b; border:1px solid #262626; padding:18px; border-radius:10px; margin:15px 0; color:#e5e5e5;'>
                 " . nl2br(htmlspecialchars($message)) . "
             </div>
             
-            <h3>⚡ Quick Actions</h3>
-            <div style='margin: 20px 0;'>
-                <a href='mailto:" . htmlspecialchars($email) . "?subject=Re: " . urlencode($subject) . "' style='background: #ef4444; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; margin-right: 10px;'>
-                    📧 Reply to Customer
+            <div style='margin:24px 0;'>
+                <a href='mailto:" . htmlspecialchars($email) . "?subject=Re: " . urlencode($subject) . "' style='background-color:#dc2626; color:#ffffff; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold; display:inline-block; margin-right:10px;'>
+                    Reply to Customer
                 </a>
-                <a href='https://krosskhana.org/admin/contact.php' style='background: #6b7280; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block;'>
-                    🔍 View in Admin Panel
+                <a href='https://krosskhana.org/admin/contact.php' style='background-color:#262626; color:#ffffff; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold; display:inline-block;'>
+                    View in Admin Panel
                 </a>
             </div>
-            
-            <p style='color: #6b7280; font-size: 14px;'>
-                This is an automated notification from the Krosskhana website contact form.
-            </p>
         ";
         
         // Use admin notification template
@@ -237,42 +223,36 @@ class FormNotificationSystem {
         
         // Create admin notification content
         $notificationContent = "
-            <p>A new subscriber has joined the Krosskhana newsletter!</p>
+            <p style='color:#d4d4d4;'>A new subscriber has joined the Krosskhana mailing list!</p>
             
-            <div style='background: #f0fdf4; border-left: 4px solid #10b981; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-                <h3 style='color: #065f46; margin: 0 0 15px 0;'>🎉 New Newsletter Subscriber</h3>
-                <table style='width: 100%; border-collapse: collapse;'>
+            <div style='background-color:#171920; border:1px solid #2a2d37; border-left:4px solid #dc2626; padding:20px; border-radius:10px; margin:20px 0;'>
+                <h3 style='color:#ffffff; margin:0 0 14px 0; font-size:14px; text-transform:uppercase;'>New Newsletter Subscriber</h3>
+                <table style='width:100%; border-collapse:collapse;'>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Name:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . htmlspecialchars($name) . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600; width:120px;'>Name:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . htmlspecialchars($name) . "</td>
                     </tr>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Email:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . htmlspecialchars($email) . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600;'>Email:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . htmlspecialchars($email) . "</td>
                     </tr>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Subscribed:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . date('F j, Y \a\t g:i A') . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600;'>Subscribed:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . date('F j, Y \a\t g:i A') . "</td>
                     </tr>
                 </table>
             </div>
             
-            <h3>📊 Newsletter Statistics</h3>
-            <p>Total active subscribers: " . $this->getActiveSubscriberCount() . "</p>
+            <p style='color:#d4d4d4;'><strong style='color:#ffffff;'>Total active subscribers:</strong> " . $this->getActiveSubscriberCount() . "</p>
             
-            <h3>⚡ Quick Actions</h3>
-            <div style='margin: 20px 0;'>
-                <a href='https://krosskhana.org/admin/newsletter.php' style='background: #10b981; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; margin-right: 10px;'>
-                    📧 Manage Subscribers
+            <div style='margin:24px 0;'>
+                <a href='https://krosskhana.org/admin/newsletter.php' style='background-color:#dc2626; color:#ffffff; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold; display:inline-block; margin-right:10px;'>
+                    Manage Subscribers
                 </a>
-                <a href='https://krosskhana.org/admin/campaigns.php' style='background: #6b7280; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block;'>
-                    📢 Create Campaign
+                <a href='https://krosskhana.org/admin/campaigns.php' style='background-color:#262626; color:#ffffff; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold; display:inline-block;'>
+                    Create Campaign
                 </a>
             </div>
-            
-            <p style='color: #6b7280; font-size: 14px;'>
-                This is an automated notification from the Krosskhana newsletter subscription system.
-            </p>
         ";
         
         // Use admin notification template
@@ -331,27 +311,25 @@ class FormNotificationSystem {
         $email = $formData['email'];
         
         $confirmationContent = "
-            <p>Dear " . htmlspecialchars($name) . ",</p>
+            <p style='color:#e5e5e5;'>Dear <strong style='color:#ffffff;'>" . htmlspecialchars($name) . "</strong>,</p>
             
-            <p>Thank you for your submission! We have received your " . ucfirst($formType) . " form and will process it shortly.</p>
+            <p style='color:#d4d4d4;'>Thank you for your submission! We have received your " . ucfirst($formType) . " form and will process it shortly.</p>
             
-            <div style='background: #f8fafc; border-left: 4px solid #f97316; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-                <h3 style='color: #1f2937; margin: 0 0 10px 0;'>📋 Submission Details</h3>
-                <p style='color: #6b7280; margin: 5px 0;'><strong>Form Type:</strong> " . ucfirst(htmlspecialchars($formType)) . "</p>
-                <p style='color: #6b7280; margin: 5px 0;'><strong>Submitted:</strong> " . date('F j, Y \a\t g:i A') . "</p>
-                <p style='color: #6b7280; margin: 5px 0;'><strong>Reference:</strong> " . strtoupper(substr(md5($email . time()), 0, 8)) . "</p>
+            <div style='background-color:#171920; border:1px solid #2a2d37; border-left:4px solid #dc2626; padding:20px; border-radius:10px; margin:20px 0;'>
+                <h3 style='color:#ffffff; margin:0 0 10px 0; font-size:14px; text-transform:uppercase;'>Submission Details</h3>
+                <p style='color:#d4d4d4; margin:5px 0;'><strong style='color:#a3a3a3;'>Form Type:</strong> " . ucfirst(htmlspecialchars($formType)) . "</p>
+                <p style='color:#d4d4d4; margin:5px 0;'><strong style='color:#a3a3a3;'>Submitted:</strong> " . date('F j, Y \a\t g:i A') . "</p>
+                <p style='color:#d4d4d4; margin:5px 0;'><strong style='color:#a3a3a3;'>Reference:</strong> " . strtoupper(substr(md5($email . time()), 0, 8)) . "</p>
             </div>
             
-            <h3>⏰ What Happens Next</h3>
-            <ul style='color: #4b5563; line-height: 1.7;'>
+            <h3 style='color:#ffffff; font-size:14px; text-transform:uppercase;'>What Happens Next</h3>
+            <ul style='color:#d4d4d4; line-height:1.7;'>
                 <li>Our team will review your submission</li>
                 <li>We'll process your request as soon as possible</li>
                 <li>You'll receive further updates via email</li>
             </ul>
             
-            <p>Thank you for choosing Krosskhana!</p>
-            
-            <p>Best regards,<br><strong>The Krosskhana Team</strong></p>
+            <p style='color:#d4d4d4;'>Best regards,<br><strong style='color:#ffffff;'>The Krosskhana Team</strong></p>
         ";
         
         // Use confirmation template
@@ -379,38 +357,34 @@ class FormNotificationSystem {
         
         // Create admin notification content
         $notificationContent = "
-            <p>A new " . ucfirst($formType) . " form submission has been received on the Krosskhana website.</p>
+            <p style='color:#d4d4d4;'>A new " . ucfirst($formType) . " form submission has been received on the Krosskhana website.</p>
             
-            <div style='background: #fef2f2; border-left: 4px solid #ef4444; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-                <h3 style='color: #991b1b; margin: 0 0 15px 0;'>📝 New " . ucfirst($formType) . " Submission</h3>
-                <table style='width: 100%; border-collapse: collapse;'>
+            <div style='background-color:#171920; border:1px solid #2a2d37; border-left:4px solid #dc2626; padding:20px; border-radius:10px; margin:20px 0;'>
+                <h3 style='color:#ffffff; margin:0 0 14px 0; font-size:14px; text-transform:uppercase;'>New " . ucfirst($formType) . " Submission</h3>
+                <table style='width:100%; border-collapse:collapse;'>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Name:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . htmlspecialchars($name) . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600; width:120px;'>Name:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . htmlspecialchars($name) . "</td>
                     </tr>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Email:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . htmlspecialchars($email) . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600;'>Email:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . htmlspecialchars($email) . "</td>
                     </tr>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Form Type:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . ucfirst(htmlspecialchars($formType)) . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600;'>Form Type:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . ucfirst(htmlspecialchars($formType)) . "</td>
                     </tr>
                     <tr>
-                        <td style='padding: 8px 0; color: #6b7280; font-weight: 600;'>Submitted:</td>
-                        <td style='padding: 8px 0; color: #1f2937;'>" . date('F j, Y \a\t g:i A') . "</td>
+                        <td style='padding:6px 0; color:#a3a3a3; font-weight:600;'>Submitted:</td>
+                        <td style='padding:6px 0; color:#ffffff;'>" . date('F j, Y \a\t g:i A') . "</td>
                     </tr>
                 </table>
             </div>
             
-            <h3>📋 Form Data</h3>
-            <div style='background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; margin: 15px 0;'>
-                <pre style='color: #6b7280; font-size: 14px; margin: 0;'>" . htmlspecialchars(print_r($formData, true)) . "</pre>
+            <h3 style='color:#ffffff; font-size:14px; text-transform:uppercase;'>Form Data</h3>
+            <div style='background-color:#13151b; border:1px solid #262626; padding:18px; border-radius:10px; margin:15px 0;'>
+                <pre style='color:#d4d4d4; font-size:13px; margin:0; white-space:pre-wrap;'>" . htmlspecialchars(print_r($formData, true)) . "</pre>
             </div>
-            
-            <p style='color: #6b7280; font-size: 14px;'>
-                This is an automated notification from the Krosskhana " . ucfirst($formType) . " form system.
-            </p>
         ";
         
         // Use admin notification template

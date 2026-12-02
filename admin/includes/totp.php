@@ -115,41 +115,18 @@ function generateEmailOtp() {
  */
 function sendTwoFactorEmailCode($email, $code, $username = 'Admin') {
     require_once __DIR__ . '/../../includes/email-utils.php';
+    require_once __DIR__ . '/../../includes/email-templates.php';
 
     $subject = "Your Krosskhana Admin Verification Code: $code";
-    $message = '
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="utf-8">
-        <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #0b0f17; color: #ffffff; padding: 20px; }
-            .container { max-width: 560px; margin: 0 auto; background: #161e2e; border: 1px solid #2d3748; border-radius: 16px; padding: 32px; }
-            .header { text-align: center; margin-bottom: 24px; }
-            .code-box { background: #0f172a; border: 2px dashed #4b5563; border-radius: 12px; padding: 20px; text-align: center; margin: 24px 0; }
-            .code { font-family: monospace; font-size: 36px; font-weight: bold; letter-spacing: 8px; color: #ffffff; }
-            .footer { margin-top: 32px; font-size: 12px; color: #9ca3af; text-align: center; }
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <div class="header">
-                <h2 style="color:#ffffff; margin:0 0 8px 0; font-size:24px;">Two-Factor Authentication</h2>
-                <p style="color:#9ca3af; font-size:14px; margin:0;">Security verification for Krosskhana Admin</p>
-            </div>
-            <p style="color:#e5e7eb; font-size:15px;">Hello <strong>' . htmlspecialchars($username) . '</strong>,</p>
-            <p style="color:#cbd5e1; font-size:14px;">Use the verification code below to complete your sign-in to Krosskhana Admin. This code is valid for 10 minutes.</p>
-            <div class="code-box">
-                <div class="code">' . htmlspecialchars($code) . '</div>
-            </div>
-            <p style="color:#94a3b8; font-size:13px;">If you did not request this verification code, please review your account security immediately.</p>
-            <div class="footer">
-                &copy; ' . date('Y') . ' Krosskhana Motorsports. All rights reserved.
-            </div>
+    $innerBody = '
+        <p style="color:#e5e5e5; font-size:15px;">Hello <strong style="color:#ffffff;">' . htmlspecialchars($username) . '</strong>,</p>
+        <p style="color:#d4d4d4; font-size:14px;">Use the verification code below to complete your sign-in to Krosskhana Admin. This code is valid for <strong style="color:#ffffff;">10 minutes</strong>.</p>
+        <div style="background-color:#171920; border:1px dashed #dc2626; border-radius:12px; padding:22px; text-align:center; margin:24px 0;">
+            <div style="font-family:\'Orbitron\', monospace; font-size:34px; font-weight:800; letter-spacing:8px; color:#ffffff;">' . htmlspecialchars($code) . '</div>
         </div>
-    </body>
-    </html>
-    ';
+        <p style="color:#a3a3a3; font-size:13px;">If you did not request this verification code, please review your account security immediately.</p>';
+
+    $message = getCompleteEmailTemplate('Two-Factor Authentication', $innerBody);
 
     return sendEmail($email, $subject, $message, true);
 }
