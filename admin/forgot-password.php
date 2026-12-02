@@ -16,12 +16,17 @@ $identifier = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $identifier = trim($_POST['identifier'] ?? '');
+    $resetPdo = getDBConnection();
+    $resetRate = $resetPdo ? checkRateLimit($resetPdo, 'admin_password_reset', 5, 900) : ['allowed' => true, 'retry_after' => 0];
 
-    if (empty($identifier)) {
+    if (!$resetRate['allowed']) {
+        $message = 'Too many password reset requests. Please wait a few minutes before trying again.';
+        $messageType = 'error';
+    } elseif (empty($identifier)) {
         $message = 'Please enter your email or username.';
         $messageType = 'error';
     } else {
-        $pdo = getDBConnection();
+        $pdo = $resetPdo;
         if ($pdo) {
             try {
                 // Ensure password_resets table exists (self-healing)

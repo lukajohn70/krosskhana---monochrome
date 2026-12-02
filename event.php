@@ -467,7 +467,8 @@ $absoluteImageUrl = (strpos($imageUrl, 'http') === 0) ? $imageUrl : (rtrim(SITE_
                         <p class="text-xs text-gray-300 mt-1.5 leading-relaxed mb-4">
                             Be first in line for ticket releases, DJ lineups, VIP paddock passes, and upcoming race dates.
                         </p>
-                        <form id="event-newsletter-form" class="space-y-3">
+                        <form id="event-newsletter-form" class="space-y-3 relative">
+                            <?php echo renderBotShieldFields('newsletter'); ?>
                             <input type="hidden" name="source_tag" value="<?php echo $title; ?>" />
                             <div>
                                 <input type="text" name="name" placeholder="Full name" required class="w-full px-4 py-3 bg-black/60 border border-white/15 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />

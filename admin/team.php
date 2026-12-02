@@ -563,5 +563,6 @@ if ($pdo) {
             });
         }
     </script>
+    <script src="includes/sidebar.js"></script>
 </body>
 </html>

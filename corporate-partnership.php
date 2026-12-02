@@ -98,7 +98,8 @@ require_once 'includes/config.php';
 
             <!-- Form -->
             <div class="bg-white/10 backdrop-blur-xl rounded-2xl shadow-2xl p-8 md:p-12 border border-white/20">
-                <form id="corporate-partnership-form" class="space-y-6">
+                <form id="corporate-partnership-form" class="space-y-6 relative">
+                    <?php echo renderBotShieldFields('corporate'); ?>
                     <!-- Initial Selection -->
                     <div class="space-y-4">
                         <h3 class="text-xl font-semibold text-white mb-4">Initial Selection</h3>

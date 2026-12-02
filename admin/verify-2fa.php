@@ -40,6 +40,13 @@ $useRecoveryMode = isset($_GET['recovery']) && $_GET['recovery'] === '1';
 
 // Handle email code request (GET only + PRG redirect so refresh/POST never overwrites the issued code)
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['send_email_code']) && $_GET['send_email_code'] === '1') {
+    $otpSendRate = checkRateLimit($pdo, 'admin_2fa_email_send', 5, 600, (string)$user['id']);
+    if (!$otpSendRate['allowed']) {
+        $_SESSION['admin_2fa_flash_error'] = "Too many email code requests. Please wait a few minutes or use your Authenticator App.";
+        header('Location: verify-2fa.php');
+        exit;
+    }
+
     $emailOtp = generateEmailOtp();
     $updateStmt = $pdo->prepare("UPDATE admin_users SET temp_2fa_code = ?, temp_2fa_expires_at = DATE_ADD(NOW(), INTERVAL 10 MINUTE) WHERE id = ?");
     $updateStmt->execute([$emailOtp, $user['id']]);
@@ -60,9 +67,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['send_email_code']) && $
 
 // Handle Verification
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $otpVerifyRate = checkRateLimit($pdo, 'admin_2fa_verify', 10, 600, (string)$user['id']);
     $isRecoverySubmission = !empty($_POST['is_recovery']);
 
-    if ($isRecoverySubmission) {
+    if (!$otpVerifyRate['allowed']) {
+        $error = 'Too many verification attempts. Please wait a few minutes before trying again.';
+    } elseif ($isRecoverySubmission) {
         // Recovery Code Verification
         $recoveryInput = strtoupper(trim($_POST['recovery_code'] ?? ''));
         $cleanRecovery = str_replace(['-', ' '], '', $recoveryInput);

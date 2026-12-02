@@ -29,7 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $identifier = sanitizeInput($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
     
-    if (empty($identifier) || empty($password)) {
+    $loginPdo = getDBConnection();
+    $loginRate = $loginPdo ? checkRateLimit($loginPdo, 'admin_login', 10, 900) : ['allowed' => true, 'retry_after' => 0];
+
+    if (!$loginRate['allowed']) {
+        $waitMins = max(1, (int)ceil($loginRate['retry_after'] / 60));
+        $error = "Too many login attempts. Please wait about {$waitMins} minute" . ($waitMins > 1 ? 's' : '') . " before trying again.";
+    } elseif (empty($identifier) || empty($password)) {
         $error = 'Please enter your email or username and password.';
     } else {
         // Use the authentication function
@@ -79,16 +85,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     fontFamily: {
                         poppins: ['Poppins', 'sans-serif'],
                         orbitron: ['Orbitron', 'monospace'],
-                    },
-                    colors: {
-                        'gray': {
-                            400: '#9ca3af',
-                            500: '#6b7280',
-                            600: '#4b5563',
-                            700: '#374151',
-                            800: '#1f2937',
-                            900: '#111827',
-                        }
                     }
                 }
             }

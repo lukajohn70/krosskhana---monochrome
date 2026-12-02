@@ -40,6 +40,8 @@ if (!$pdo) {
     sendJSONResponse(['status' => 'error', 'message' => 'Database connection failed'], 500);
 }
 
+enforcePublicFormProtection($pdo, 'contact', $_POST, 3, 3600, 2, false);
+
 try {
     // Check if email already exists in recent submissions (prevent spam)
     $stmt = $pdo->prepare("SELECT id FROM contact_inquiries WHERE email = ? AND created_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)");

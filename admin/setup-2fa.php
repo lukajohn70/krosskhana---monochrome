@@ -40,6 +40,13 @@ $generatedRecoveryCodes = [];
 
 // Handle Email OTP Request (GET only + PRG redirect so refresh/POST never overwrites the issued code)
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['send_email_code']) && $_GET['send_email_code'] === '1') {
+    $otpSendRate = checkRateLimit($pdo, 'admin_2fa_email_send', 5, 600, (string)$user['id']);
+    if (!$otpSendRate['allowed']) {
+        $_SESSION['admin_2fa_flash_error'] = "Too many email code requests. Please wait a few minutes or use your Authenticator App.";
+        header('Location: setup-2fa.php');
+        exit;
+    }
+
     $emailOtp = generateEmailOtp();
     $updateStmt = $pdo->prepare("UPDATE admin_users SET temp_2fa_code = ?, temp_2fa_expires_at = DATE_ADD(NOW(), INTERVAL 10 MINUTE) WHERE id = ?");
     $updateStmt->execute([$emailOtp, $user['id']]);
@@ -60,9 +67,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['send_email_code']) && $
 
 // Handle Form Submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $otpVerifyRate = checkRateLimit($pdo, 'admin_2fa_verify', 10, 600, (string)$user['id']);
     $code = preg_replace('/[^0-9]/', '', trim($_POST['code'] ?? ''));
 
-    if (empty($code)) {
+    if (!$otpVerifyRate['allowed']) {
+        $error = 'Too many verification attempts. Please wait a few minutes before trying again.';
+    } elseif (empty($code)) {
         $error = 'Please enter the 6-digit verification code.';
     } else {
         $verified = false;

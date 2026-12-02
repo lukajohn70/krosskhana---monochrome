@@ -1591,7 +1591,8 @@ try {
                 <div>
                     <h4 class="text-lg font-semibold mb-4 text-white">Stay Updated</h4>
                     <p class="text-gray-300 text-sm mb-4">Subscribe to our newsletter for the latest updates and exclusive content.</p>
-                    <form id="newsletter-form" class="space-y-3">
+                    <form id="newsletter-form" class="space-y-3 relative">
+                        <?php echo renderBotShieldFields('newsletter'); ?>
                         <input type="text" name="name" placeholder="Enter your name" required
                                class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-gray-400 transition-colors duration-300" />
                         <input type="email" name="email" placeholder="Enter your email" required

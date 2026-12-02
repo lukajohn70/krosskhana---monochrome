@@ -28,6 +28,8 @@ if (!$pdo) {
     sendJSONResponse(['status' => 'error', 'message' => 'Database connection failed'], 500);
 }
 
+enforcePublicFormProtection($pdo, 'newsletter', $_POST, 6, 300, 2);
+
 function assignSubscriberTag($pdo, $subscriberId, $tagName, $description = '', $color = '#3B82F6') {
     if (!$subscriberId || trim($tagName) === '') {
         return false;

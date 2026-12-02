@@ -22,7 +22,29 @@ if (!$registration) {
 }
 
 $pageTitle = 'Driver Profile: ' . htmlspecialchars($registration['full_name']);
-require_once __DIR__ . '/includes/sidebar.php';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo $pageTitle; ?> - Krosskhana Admin</title>
+    <link rel="icon" type="image/png" href="../assets/logos/Krosskhana-05.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { poppins: ['Poppins', 'sans-serif'], orbitron: ['Orbitron', 'monospace'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-black to-gray-900 min-h-screen font-poppins">
+<?php include __DIR__ . '/includes/sidebar.php'; ?>
 
 // Disciplines
 $disciplines = [];
@@ -224,4 +246,9 @@ document.getElementById('details-update-form').addEventListener('submit', functi
 });
 </script>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+    </div>
+</div>
+</div>
+<script src="includes/sidebar.js"></script>
+</body>
+</html>

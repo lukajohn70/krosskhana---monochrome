@@ -202,16 +202,6 @@ if ($pdo) {
                     fontFamily: {
                         poppins: ['Poppins', 'sans-serif'],
                         orbitron: ['Orbitron', 'monospace'],
-                    },
-                    colors: {
-                        'gray': {
-                            400: '#9ca3af',
-                            500: '#6b7280',
-                            600: '#4b5563',
-                            700: '#374151',
-                            800: '#1f2937',
-                            900: '#111827',
-                        }
                     }
                 }
             }
@@ -250,317 +240,73 @@ if ($pdo) {
     </style>
 </head>
 <body class="bg-gradient-to-br from-gray-900 via-black to-gray-900 min-h-screen font-poppins">
-    <!-- Top Navigation -->
-    <nav class="bg-gray-900/80 backdrop-blur-xl shadow-2xl border-b border-gray-700/50 fixed top-0 left-0 right-0 z-40">
-        <div class="flex justify-between h-16 px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center">
-                <button id="sidebar-toggle" class="text-gray-300 hover:text-white p-2 rounded-md lg:hidden">
-                    <i class="fas fa-bars text-xl"></i>
-                </button>
-                <div class="flex-shrink-0 flex items-center ml-4 lg:ml-0">
-                    <img class="h-8 w-auto hover:scale-110 transition-transform duration-300" src="../assets/logos/Krosskhana-02.png" alt="Krosskhana">
-                    <span class="ml-3 text-xl font-bold text-white font-orbitron">Admin Dashboard</span>
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <span class="text-gray-300">Welcome, Admin</span>
-                <a href="logout.php" class="bg-gradient-to-r from-white to-gray-300 hover:from-gray-200 hover:to-gray-400 text-black px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 transform hover:scale-105 shadow-lg">
-                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
-                </a>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Sidebar -->
-    <div id="sidebar" class="fixed inset-y-0 left-0 z-30 w-64 bg-gray-900/95 backdrop-blur-xl shadow-2xl border-r border-gray-700/50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
-        <div class="flex flex-col h-full">
-            <!-- Sidebar Header -->
-            <div class="flex items-center justify-center h-16 border-b border-gray-700/50">
-                <img class="h-10 w-auto" src="../assets/logos/Krosskhana-02.png" alt="Krosskhana">
-            </div>
-            
-            <!-- Sidebar Navigation -->
-            <nav class="flex-1 px-4 py-6 space-y-2">
-                <a href="index.php" class="flex items-center px-4 py-3 text-white bg-gray-800/50 rounded-lg border border-gray-700/50 transition-all duration-300 hover:bg-gray-700/50 hover:shadow-lg">
-                    <i class="fas fa-tachometer-alt mr-3 text-gray-300"></i>
-                    <span class="font-medium">Dashboard</span>
-                </a>
-                
-                <a href="newsletter.php" class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-all duration-300 hover:bg-gray-800/50 hover:text-white hover:shadow-lg">
-                    <i class="fas fa-newspaper mr-3"></i>
-                    <span class="font-medium">Newsletter</span>
-                </a>
-                
-                <a href="registrations.php" class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-all duration-300 hover:bg-gray-800/50 hover:text-white hover:shadow-lg">
-                    <i class="fas fa-car mr-3"></i>
-                    <span class="font-medium">Registrations</span>
-                </a>
-                
-                <a href="events.php" class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-all duration-300 hover:bg-gray-800/50 hover:text-white hover:shadow-lg">
-                    <i class="fas fa-calendar-alt mr-3"></i>
-                    <span class="font-medium">Events</span>
-                </a>
-                
-                <a href="contact.php" class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-all duration-300 hover:bg-gray-800/50 hover:text-white hover:shadow-lg">
-                    <i class="fas fa-envelope mr-3"></i>
-                    <span class="font-medium">Contact</span>
-                </a>
-                
-                <a href="corporate.php" class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-all duration-300 hover:bg-gray-800/50 hover:text-white hover:shadow-lg">
-                    <i class="fas fa-building mr-3"></i>
-                    <span class="font-medium">Corporate</span>
-                </a>
-                
-                <a href="sponsorship.php" class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-all duration-300 hover:bg-gray-800/50 hover:text-white hover:shadow-lg">
-                    <i class="fas fa-handshake mr-3"></i>
-                    <span class="font-medium">Sponsorship</span>
-                </a>
-                
-                <a href="campaigns.php" class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-all duration-300 hover:bg-gray-800/50 hover:text-white hover:shadow-lg">
-                    <i class="fas fa-bullhorn mr-3"></i>
-                    <span class="font-medium">Campaigns</span>
-                </a>
-                
-                <a href="settings.php" class="flex items-center px-4 py-3 text-gray-300 rounded-lg transition-all duration-300 hover:bg-gray-800/50 hover:text-white hover:shadow-lg">
-                    <i class="fas fa-cog mr-3"></i>
-                    <span class="font-medium">Settings</span>
-                </a>
-            </nav>
-            
-            <!-- Sidebar Footer -->
-            <div class="p-4 border-t border-gray-700/50">
-                <div class="text-center">
-                    <p class="text-xs text-gray-500">Krosskhana Admin</p>
-                    <p class="text-xs text-gray-600 mt-1">v1.0.0</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Overlay for mobile -->
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden hidden"></div>
-
-    <!-- Main Content -->
-    <div class="lg:ml-64 pt-16 bg-gray-50 min-h-screen">
-    <div class="p-6">
+    <?php $pageTitle = 'Admin Dashboard'; ?>
+    <?php include __DIR__ . '/includes/sidebar.php'; ?>
         <?php if ($successMessage): ?>
         <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-800 shadow-sm">
             <?php echo htmlspecialchars($successMessage); ?>
         </div>
         <?php endif; ?>
         <!-- Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-6 mb-8">
-            <!-- Newsletter Subscribers -->
-            <div class="bg-white/90 backdrop-blur-xl overflow-hidden shadow-2xl rounded-2xl border border-gray-200/50 hover:shadow-lg transition-all duration-300">
+        <?php
+        $statCards = [
+            ['label' => 'Newsletter Subscribers', 'icon' => 'fa-newspaper', 'value' => $stats['newsletter']['total'] ?? 0, 'subValue' => $stats['newsletter']['active'] ?? 0, 'subLabel' => 'active'],
+            ['label' => 'Racer Registrations', 'icon' => 'fa-car', 'value' => $stats['racer']['total'] ?? 0, 'subValue' => $stats['racer']['pending'] ?? 0, 'subLabel' => 'pending'],
+            ['label' => 'Events', 'icon' => 'fa-calendar-alt', 'value' => $stats['events']['total'] ?? 0, 'subValue' => $stats['events']['upcoming'] ?? 0, 'subLabel' => 'upcoming'],
+            ['label' => 'Corporate Inquiries', 'icon' => 'fa-building', 'value' => $stats['corporate']['total'] ?? 0, 'subValue' => $stats['corporate']['pending'] ?? 0, 'subLabel' => 'pending'],
+            ['label' => 'Sponsorship Inquiries', 'icon' => 'fa-handshake', 'value' => $stats['sponsorship']['total'] ?? 0, 'subValue' => $stats['sponsorship']['pending'] ?? 0, 'subLabel' => 'pending'],
+            ['label' => 'Contact Inquiries', 'icon' => 'fa-envelope', 'value' => $stats['contact']['total'] ?? 0, 'subValue' => $stats['contact']['pending'] ?? 0, 'subLabel' => 'pending'],
+            ['label' => 'Email Campaigns', 'icon' => 'fa-bullhorn', 'value' => $stats['campaign']['total'] ?? 0, 'subValue' => $stats['campaign']['sent'] ?? 0, 'subLabel' => 'sent'],
+        ];
+        $quickActions = [
+            ['href' => 'newsletter.php', 'icon' => 'fa-newspaper', 'label' => 'Newsletter'],
+            ['href' => 'registrations.php', 'icon' => 'fa-car', 'label' => 'Registrations'],
+            ['href' => 'events.php', 'icon' => 'fa-calendar-alt', 'label' => 'Events'],
+            ['href' => 'corporate.php', 'icon' => 'fa-building', 'label' => 'Corporate'],
+            ['href' => 'sponsorship.php', 'icon' => 'fa-handshake', 'label' => 'Sponsorship'],
+            ['href' => 'contact.php', 'icon' => 'fa-envelope', 'label' => 'Contact'],
+            ['href' => 'campaigns.php', 'icon' => 'fa-bullhorn', 'label' => 'Campaigns'],
+        ];
+        ?>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mb-8">
+            <?php foreach ($statCards as $card): ?>
+            <div class="bg-white/90 backdrop-blur-xl overflow-hidden shadow-lg rounded-2xl border border-gray-200/70 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
                 <div class="p-5">
-                    <div class="flex items-center">
-                        <div class="flex-shrink-0">
-                                                    <div class="w-8 h-8 bg-gradient-to-r from-gray-600 to-gray-700 rounded-md flex items-center justify-center">
-                            <i class="fas fa-newspaper text-white"></i>
+                    <div class="flex items-start gap-4">
+                        <div class="w-11 h-11 bg-gradient-to-br from-gray-700 to-gray-900 rounded-xl flex items-center justify-center shrink-0 shadow">
+                            <i class="fas <?php echo $card['icon']; ?> text-white text-base"></i>
                         </div>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dl>
-                            <dt class="text-sm font-medium text-gray-600 truncate">Newsletter Subscribers</dt>
-                            <dd class="text-lg font-medium text-gray-900"><?php echo $stats['newsletter']['total'] ?? 0; ?></dd>
-                            </dl>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 px-5 py-3 border-t border-gray-200/50">
-                    <div class="text-sm">
-                        <span class="text-gray-500 font-medium"><?php echo $stats['newsletter']['active'] ?? 0; ?></span>
-                        <span class="text-gray-600">active</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Racer Registrations -->
-            <div class="bg-white/90 backdrop-blur-xl overflow-hidden shadow-2xl rounded-2xl border border-gray-200/50 hover:shadow-lg transition-all duration-300">
-                <div class="p-5">
-                    <div class="flex items-center">
-                        <div class="flex-shrink-0">
-                            <div class="w-8 h-8 bg-gradient-to-r from-gray-600 to-gray-700 rounded-md flex items-center justify-center">
-                                <i class="fas fa-car text-white"></i>
-                            </div>
-                        </div>
-                        <div class="ml-5 w-0 flex-1">
+                        <div class="min-w-0 flex-1">
                             <dl>
-                                <dt class="text-sm font-medium text-gray-600 truncate">Racer Registrations</dt>
-                                <dd class="text-lg font-medium text-gray-900"><?php echo $stats['racer']['total'] ?? 0; ?></dd>
+                                <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500 leading-snug"><?php echo $card['label']; ?></dt>
+                                <dd class="text-2xl font-bold text-gray-900 mt-1"><?php echo $card['value']; ?></dd>
                             </dl>
                         </div>
                     </div>
                 </div>
-                <div class="bg-gray-50 px-5 py-3 border-t border-gray-200/50">
-                    <div class="text-sm">
-                        <span class="text-gray-500 font-medium"><?php echo $stats['racer']['pending'] ?? 0; ?></span>
-                        <span class="text-gray-600">pending</span>
+                <div class="bg-gray-50 px-5 py-2.5 border-t border-gray-200/60">
+                    <div class="text-xs sm:text-sm whitespace-nowrap">
+                        <span class="text-gray-800 font-semibold"><?php echo $card['subValue']; ?></span>
+                        <span class="text-gray-500 ml-1"><?php echo $card['subLabel']; ?></span>
                     </div>
                 </div>
             </div>
-
-            <!-- Events -->
-            <div class="bg-white/90 backdrop-blur-xl overflow-hidden shadow-2xl rounded-2xl border border-gray-200/50 hover:shadow-lg transition-all duration-300">
-                <div class="p-5">
-                    <div class="flex items-center">
-                        <div class="flex-shrink-0">
-                            <div class="w-8 h-8 bg-gradient-to-r from-gray-600 to-gray-700 rounded-md flex items-center justify-center">
-                                <i class="fas fa-calendar-alt text-white"></i>
-                            </div>
-                        </div>
-                        <div class="ml-5 w-0 flex-1">
-                            <dl>
-                                <dt class="text-sm font-medium text-gray-600 truncate">Events</dt>
-                                <dd class="text-lg font-medium text-gray-900"><?php echo $stats['events']['total'] ?? 0; ?></dd>
-                            </dl>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 px-5 py-3 border-t border-gray-200/50">
-                    <div class="text-sm">
-                        <span class="text-gray-500 font-medium"><?php echo $stats['events']['upcoming'] ?? 0; ?></span>
-                        <span class="text-gray-600">upcoming</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Corporate Inquiries -->
-            <div class="bg-white/90 backdrop-blur-xl overflow-hidden shadow-2xl rounded-2xl border border-gray-200/50 hover:shadow-lg transition-all duration-300">
-                <div class="p-5">
-                    <div class="flex items-center">
-                        <div class="flex-shrink-0">
-                            <div class="w-8 h-8 bg-gradient-to-r from-gray-600 to-gray-700 rounded-md flex items-center justify-center">
-                                <i class="fas fa-building text-white"></i>
-                            </div>
-                        </div>
-                        <div class="ml-5 w-0 flex-1">
-                            <dl>
-                                <dt class="text-sm font-medium text-gray-600 truncate">Corporate Inquiries</dt>
-                                <dd class="text-lg font-medium text-gray-900"><?php echo $stats['corporate']['total'] ?? 0; ?></dd>
-                            </dl>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 px-5 py-3 border-t border-gray-200/50">
-                    <div class="text-sm">
-                        <span class="text-gray-500 font-medium"><?php echo $stats['corporate']['pending'] ?? 0; ?></span>
-                        <span class="text-gray-600">pending</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sponsorship Inquiries -->
-            <div class="bg-white/90 backdrop-blur-xl overflow-hidden shadow-2xl rounded-2xl border border-gray-200/50 hover:shadow-lg transition-all duration-300">
-                <div class="p-5">
-                    <div class="flex items-center">
-                        <div class="flex-shrink-0">
-                            <div class="w-8 h-8 bg-gradient-to-r from-gray-600 to-gray-700 rounded-md flex items-center justify-center">
-                                <i class="fas fa-handshake text-white"></i>
-                            </div>
-                        </div>
-                        <div class="ml-5 w-0 flex-1">
-                            <dl>
-                                <dt class="text-sm font-medium text-gray-600 truncate">Sponsorship Inquiries</dt>
-                                <dd class="text-lg font-medium text-gray-900"><?php echo $stats['sponsorship']['total'] ?? 0; ?></dd>
-                            </dl>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 px-5 py-3 border-t border-gray-200/50">
-                    <div class="text-sm">
-                        <span class="text-gray-500 font-medium"><?php echo $stats['sponsorship']['pending'] ?? 0; ?></span>
-                        <span class="text-gray-600">pending</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Contact Inquiries -->
-            <div class="bg-white/90 backdrop-blur-xl overflow-hidden shadow-2xl rounded-2xl border border-gray-200/50 hover:shadow-lg transition-all duration-300">
-                <div class="p-5">
-                    <div class="flex items-center">
-                        <div class="flex-shrink-0">
-                            <div class="w-8 h-8 bg-gradient-to-r from-gray-600 to-gray-700 rounded-md flex items-center justify-center">
-                                <i class="fas fa-envelope text-white"></i>
-                            </div>
-                        </div>
-                        <div class="ml-5 w-0 flex-1">
-                            <dl>
-                                <dt class="text-sm font-medium text-gray-600 truncate">Contact Inquiries</dt>
-                                <dd class="text-lg font-medium text-gray-900"><?php echo $stats['contact']['total'] ?? 0; ?></dd>
-                            </dl>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 px-5 py-3 border-t border-gray-200/50">
-                    <div class="text-sm">
-                        <span class="text-gray-500 font-medium"><?php echo $stats['contact']['pending'] ?? 0; ?></span>
-                        <span class="text-gray-600">pending</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Campaigns -->
-            <div class="bg-white/90 backdrop-blur-xl overflow-hidden shadow-2xl rounded-2xl border border-gray-200/50 hover:shadow-lg transition-all duration-300">
-                <div class="p-5">
-                    <div class="flex items-center">
-                        <div class="flex-shrink-0">
-                            <div class="w-8 h-8 bg-gradient-to-r from-gray-600 to-gray-700 rounded-md flex items-center justify-center">
-                                <i class="fas fa-bullhorn text-white"></i>
-                            </div>
-                        </div>
-                        <div class="ml-5 w-0 flex-1">
-                            <dl>
-                                <dt class="text-sm font-medium text-gray-600 truncate">Email Campaigns</dt>
-                                <dd class="text-lg font-medium text-gray-900"><?php echo $stats['campaign']['total'] ?? 0; ?></dd>
-                            </dl>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 px-5 py-3 border-t border-gray-200/50">
-                    <div class="text-sm">
-                        <span class="text-gray-500 font-medium"><?php echo $stats['campaign']['sent'] ?? 0; ?></span>
-                        <span class="text-gray-600">sent</span>
-                    </div>
-                </div>
-            </div>
+            <?php endforeach; ?>
         </div>
 
         <!-- Quick Actions -->
-        <div class="bg-white/90 backdrop-blur-xl shadow-2xl rounded-2xl border border-gray-200/50 mb-8">
-            <div class="px-6 py-4 border-b border-gray-200/50">
+        <div class="bg-white/90 backdrop-blur-xl shadow-lg rounded-2xl border border-gray-200/70 mb-8">
+            <div class="px-6 py-4 border-b border-gray-200/60">
                 <h3 class="text-lg font-medium text-gray-900 font-orbitron">Quick Actions</h3>
             </div>
             <div class="p-6">
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-4">
-                    <a href="newsletter.php" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-200/50 transition-all duration-300 transform hover:scale-105 border border-gray-200/50">
-                        <i class="fas fa-newspaper text-gray-500 text-2xl mb-2"></i>
-                        <span class="text-sm font-medium text-gray-500">Newsletter</span>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-4">
+                    <?php foreach ($quickActions as $qa): ?>
+                    <a href="<?php echo $qa['href']; ?>" class="flex flex-col items-center justify-center p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all duration-200 border border-gray-200/70 hover:border-gray-300 group">
+                        <i class="fas <?php echo $qa['icon']; ?> text-gray-700 group-hover:text-black text-2xl mb-2 transition-colors"></i>
+                        <span class="text-sm font-medium text-gray-700 group-hover:text-black text-center"><?php echo $qa['label']; ?></span>
                     </a>
-                    <a href="registrations.php" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-200/50 transition-all duration-300 transform hover:scale-105 border border-gray-200/50">
-                        <i class="fas fa-car text-gray-500 text-2xl mb-2"></i>
-                        <span class="text-sm font-medium text-gray-500">Registrations</span>
-                    </a>
-                    <a href="events.php" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-200/50 transition-all duration-300 transform hover:scale-105 border border-gray-200/50">
-                        <i class="fas fa-calendar-alt text-gray-500 text-2xl mb-2"></i>
-                        <span class="text-sm font-medium text-gray-500">Events</span>
-                    </a>
-                    <a href="corporate.php" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-200/50 transition-all duration-300 transform hover:scale-105 border border-gray-200/50">
-                        <i class="fas fa-building text-gray-500 text-2xl mb-2"></i>
-                        <span class="text-sm font-medium text-gray-500">Corporate</span>
-                    </a>
-                    <a href="sponsorship.php" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-200/50 transition-all duration-300 transform hover:scale-105 border border-gray-200/50">
-                        <i class="fas fa-handshake text-gray-500 text-2xl mb-2"></i>
-                        <span class="text-sm font-medium text-gray-500">Sponsorship</span>
-                    </a>
-                    <a href="contact.php" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-200/50 transition-all duration-300 transform hover:scale-105 border border-gray-200/50">
-                        <i class="fas fa-envelope text-gray-500 text-2xl mb-2"></i>
-                        <span class="text-sm font-medium text-gray-500">Contact</span>
-                    </a>
-                    <a href="campaigns.php" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-200/50 transition-all duration-300 transform hover:scale-105 border border-gray-200/50">
-                        <i class="fas fa-bullhorn text-gray-500 text-2xl mb-2"></i>
-                        <span class="text-sm font-medium text-gray-500">Campaigns</span>
-                    </a>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </div>
@@ -608,44 +354,8 @@ if ($pdo) {
     </div>
     </div>
 
+    <script src="includes/sidebar.js"></script>
     <script>
-        // Sidebar functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            const sidebar = document.getElementById('sidebar');
-            const sidebarToggle = document.getElementById('sidebar-toggle');
-            const sidebarOverlay = document.getElementById('sidebar-overlay');
-
-            // Toggle sidebar on mobile
-            sidebarToggle.addEventListener('click', function() {
-                sidebar.classList.toggle('-translate-x-full');
-                sidebarOverlay.classList.toggle('hidden');
-            });
-
-            // Close sidebar when clicking overlay
-            sidebarOverlay.addEventListener('click', function() {
-                sidebar.classList.add('-translate-x-full');
-                sidebarOverlay.classList.add('hidden');
-            });
-
-            // Close sidebar on escape key
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape') {
-                    sidebar.classList.add('-translate-x-full');
-                    sidebarOverlay.classList.add('hidden');
-                }
-            });
-
-            // Highlight current page in sidebar
-            const currentPage = window.location.pathname.split('/').pop();
-            const sidebarLinks = document.querySelectorAll('#sidebar nav a');
-            sidebarLinks.forEach(link => {
-                if (link.getAttribute('href') === currentPage) {
-                    link.classList.remove('text-gray-500');
-                    link.classList.add('text-gray-900', 'bg-gray-50', 'border', 'border-gray-200/50');
-                }
-            });
-        });
-
         // Load recent data
         document.addEventListener('DOMContentLoaded', function() {
             loadRecentNewsletter();

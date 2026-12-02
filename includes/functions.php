@@ -356,3 +356,196 @@ function normalizeKojoautoEvent(array $event) {
     }
     return $event;
 }
+
+/**
+ * Resolve TCP-level client IP for rate limiting (ignores spoofable X-Forwarded-For headers).
+ */
+function getRateLimitClientIP() {
+    $ip = trim((string)($_SERVER['REMOTE_ADDR'] ?? ''));
+    if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP) !== false) {
+        return $ip;
+    }
+    return '0.0.0.0';
+}
+
+/**
+ * Ensure the rate_limits table exists before querying it.
+ */
+function ensureRateLimitsTable(PDO $pdo) {
+    static $ensured = false;
+    if ($ensured) {
+        return;
+    }
+    $ensured = true;
+    try {
+        $pdo->exec("
+        CREATE TABLE IF NOT EXISTS rate_limits (
+            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            rate_key VARCHAR(128) NOT NULL,
+            ip_address VARCHAR(64) NOT NULL,
+            action_name VARCHAR(64) NOT NULL,
+            attempts INT NOT NULL DEFAULT 1,
+            window_start DATETIME NOT NULL,
+            last_attempt DATETIME NOT NULL,
+            UNIQUE KEY uniq_rate_key (rate_key),
+            INDEX idx_window_start (window_start),
+            INDEX idx_ip_action (ip_address, action_name)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        ");
+    } catch (Throwable $e) {
+        error_log('ensureRateLimitsTable error: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Check and increment an IP-scoped rate limit bucket.
+ *
+ * @return array{allowed: bool, remaining: int, retry_after: int}
+ */
+function checkRateLimit($pdo, $actionName, $maxAttempts = 5, $windowSeconds = 300, $scopeSuffix = '') {
+    if (!$pdo instanceof PDO) {
+        return ['allowed' => true, 'remaining' => $maxAttempts, 'retry_after' => 0];
+    }
+
+    try {
+        ensureRateLimitsTable($pdo);
+
+        if (random_int(1, 25) === 1) {
+            $pdo->exec("DELETE FROM rate_limits WHERE last_attempt < DATE_SUB(NOW(), INTERVAL 1 DAY)");
+        }
+
+        $ip = getRateLimitClientIP();
+        $cleanAction = substr(preg_replace('/[^a-zA-Z0-9_-]/', '_', (string)$actionName), 0, 64);
+        $rateKey = hash('sha256', $cleanAction . '|' . $ip . '|' . (string)$scopeSuffix);
+
+        $stmt = $pdo->prepare("SELECT attempts, TIMESTAMPDIFF(SECOND, window_start, NOW()) AS elapsed FROM rate_limits WHERE rate_key = ? LIMIT 1");
+        $stmt->execute([$rateKey]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$row || $row['elapsed'] === null || (int)$row['elapsed'] >= $windowSeconds) {
+            $upsert = $pdo->prepare("
+                INSERT INTO rate_limits (rate_key, ip_address, action_name, attempts, window_start, last_attempt)
+                VALUES (?, ?, ?, 1, NOW(), NOW())
+                ON DUPLICATE KEY UPDATE
+                    ip_address = VALUES(ip_address),
+                    action_name = VALUES(action_name),
+                    attempts = 1,
+                    window_start = NOW(),
+                    last_attempt = NOW()
+            ");
+            $upsert->execute([$rateKey, $ip, $cleanAction]);
+            return ['allowed' => true, 'remaining' => max(0, $maxAttempts - 1), 'retry_after' => 0];
+        }
+
+        $attempts = (int)$row['attempts'];
+        $elapsed = max(0, (int)$row['elapsed']);
+
+        if ($attempts >= $maxAttempts) {
+            return [
+                'allowed' => false,
+                'remaining' => 0,
+                'retry_after' => max(1, $windowSeconds - $elapsed)
+            ];
+        }
+
+        $upd = $pdo->prepare("UPDATE rate_limits SET attempts = attempts + 1, last_attempt = NOW() WHERE rate_key = ?");
+        $upd->execute([$rateKey]);
+
+        return [
+            'allowed' => true,
+            'remaining' => max(0, $maxAttempts - ($attempts + 1)),
+            'retry_after' => 0
+        ];
+    } catch (Throwable $e) {
+        error_log('checkRateLimit error: ' . $e->getMessage());
+        return ['allowed' => true, 'remaining' => $maxAttempts, 'retry_after' => 0];
+    }
+}
+
+/**
+ * Secret key for form timing/signature verification.
+ */
+function getBotShieldSecret() {
+    return defined('JWT_SECRET') && JWT_SECRET !== '' ? JWT_SECRET : 'krosskhana-form-shield-2026';
+}
+
+/**
+ * Render an off-screen honeypot input and signed render-timestamp fields for public forms.
+ */
+function renderBotShieldFields($formKey = 'public_form') {
+    $ts = (string)time();
+    $cleanForm = preg_replace('/[^a-zA-Z0-9_-]/', '_', (string)$formKey);
+    $sig = hash_hmac('sha256', $ts . '|' . $cleanForm, getBotShieldSecret());
+
+    return '<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">'
+        . '<label>Leave this field blank</label>'
+        . '<input type="text" name="website_url_confirm" value="" tabindex="-1" autocomplete="off" />'
+        . '</div>'
+        . '<input type="hidden" name="_kk_form" value="' . htmlspecialchars($cleanForm, ENT_QUOTES, 'UTF-8') . '" />'
+        . '<input type="hidden" name="_kk_ts" value="' . htmlspecialchars($ts, ENT_QUOTES, 'UTF-8') . '" />'
+        . '<input type="hidden" name="_kk_sig" value="' . htmlspecialchars($sig, ENT_QUOTES, 'UTF-8') . '" />';
+}
+
+/**
+ * Verify honeypot and signed form-load timing token.
+ *
+ * @return array{valid: bool, reason: string}
+ */
+function verifyBotShield(array $postData, $expectedFormKey = null, $minSeconds = 2, $requireToken = true, $maxAgeSeconds = 172800) {
+    if (trim((string)($postData['website_url_confirm'] ?? '')) !== '') {
+        return ['valid' => false, 'reason' => 'honeypot'];
+    }
+
+    $ts = trim((string)($postData['_kk_ts'] ?? ''));
+    $sig = trim((string)($postData['_kk_sig'] ?? ''));
+    $formKey = preg_replace('/[^a-zA-Z0-9_-]/', '_', trim((string)($postData['_kk_form'] ?? '')));
+
+    if ($ts === '' && $sig === '') {
+        return $requireToken
+            ? ['valid' => false, 'reason' => 'missing_token']
+            : ['valid' => true, 'reason' => 'ok'];
+    }
+
+    if (!ctype_digit($ts) || $sig === '' || $formKey === '') {
+        return ['valid' => false, 'reason' => 'malformed_token'];
+    }
+
+    if ($expectedFormKey !== null && $formKey !== preg_replace('/[^a-zA-Z0-9_-]/', '_', (string)$expectedFormKey)) {
+        return ['valid' => false, 'reason' => 'form_mismatch'];
+    }
+
+    $expectedSig = hash_hmac('sha256', $ts . '|' . $formKey, getBotShieldSecret());
+    if (!hash_equals($expectedSig, $sig)) {
+        return ['valid' => false, 'reason' => 'invalid_signature'];
+    }
+
+    $age = time() - (int)$ts;
+    if ($age < $minSeconds || $age > $maxAgeSeconds) {
+        return ['valid' => false, 'reason' => $age < $minSeconds ? 'too_fast' : 'expired'];
+    }
+
+    return ['valid' => true, 'reason' => 'ok'];
+}
+
+/**
+ * Enforce anti-bot checks and IP rate limiting on JSON form endpoints.
+ */
+function enforcePublicFormProtection($pdo, $actionName, array $postData, $maxAttempts = 5, $windowSeconds = 300, $minSeconds = 2, $requireToken = true) {
+    $shield = verifyBotShield($postData, $actionName, $minSeconds, $requireToken);
+    if (!$shield['valid']) {
+        $msg = ($shield['reason'] === 'too_fast')
+            ? 'Please take a moment to review your details before submitting.'
+            : 'Submission verification failed. Please refresh the page and try again.';
+        sendJSONResponse(['status' => 'error', 'message' => $msg], 400);
+    }
+
+    $rate = checkRateLimit($pdo, 'form_' . $actionName, $maxAttempts, $windowSeconds);
+    if (!$rate['allowed']) {
+        header('Retry-After: ' . $rate['retry_after']);
+        $minutes = max(1, (int)ceil($rate['retry_after'] / 60));
+        sendJSONResponse([
+            'status' => 'error',
+            'message' => "Too many submissions from your network. Please wait about {$minutes} minute" . ($minutes > 1 ? 's' : '') . " before trying again."
+        ], 429);
+    }
+}

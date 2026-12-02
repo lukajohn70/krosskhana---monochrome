@@ -611,4 +611,24 @@ function ensureCoreTables(PDO $pdo) {
     } catch (Throwable $e) {
         error_log('ensureCoreTables: campaigns/email tables error: ' . $e->getMessage());
     }
+
+    // 10. rate_limits (IP & action throttling)
+    try {
+        $pdo->exec("
+        CREATE TABLE IF NOT EXISTS rate_limits (
+            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            rate_key VARCHAR(128) NOT NULL,
+            ip_address VARCHAR(64) NOT NULL,
+            action_name VARCHAR(64) NOT NULL,
+            attempts INT NOT NULL DEFAULT 1,
+            window_start DATETIME NOT NULL,
+            last_attempt DATETIME NOT NULL,
+            UNIQUE KEY uniq_rate_key (rate_key),
+            INDEX idx_window_start (window_start),
+            INDEX idx_ip_action (ip_address, action_name)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        ");
+    } catch (Throwable $e) {
+        error_log('ensureCoreTables: rate_limits error: ' . $e->getMessage());
+    }
 }

@@ -56,6 +56,8 @@ if (!$pdo) {
     sendJSONResponse(['status' => 'error', 'message' => 'Database connection failed'], 500);
 }
 
+enforcePublicFormProtection($pdo, 'corporate', $_POST, 5, 600, 3);
+
 try {
     // Check if duplicate submission within 2 minutes to prevent rapid spamming
     $stmt = $pdo->prepare("SELECT id FROM corporate_inquiries WHERE email = ? AND created_at > DATE_SUB(NOW(), INTERVAL 2 MINUTE)");

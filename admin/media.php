@@ -516,5 +516,6 @@ $pageTitle = 'Media & Video Manager';
         });
     }
     </script>
+    <script src="includes/sidebar.js"></script>
 </body>
 </html>
