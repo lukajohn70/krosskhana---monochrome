@@ -38,6 +38,7 @@ try {
         if ($eventsStmt) {
             $allDbEvents = $eventsStmt->fetchAll();
             foreach ($allDbEvents as $ev) {
+                $ev = normalizeKojoautoEvent($ev);
                 if ($ev['event_type'] === 'past') {
                     $pastEvents[] = $ev;
                 } else {
@@ -1915,7 +1916,7 @@ try {
                 <div class="grid grid-cols-1 md:grid-cols-12">
                     <!-- Left: Official Flyer -->
                     <a href="https://tix.africa/discover/kojoautoshows" target="_blank" rel="noopener noreferrer" class="md:col-span-6 bg-black flex items-center justify-center p-3 sm:p-4 border-b md:border-b-0 md:border-r border-white/10 group relative overflow-hidden">
-                        <img src="assets/images/events/kojoauto-show-26.jpg" alt="Kojoauto Show 26 - Grand Finale Rave Flyer" class="w-full max-h-[360px] sm:max-h-[460px] md:max-h-[540px] object-contain rounded-xl transition-transform duration-500 group-hover:scale-[1.02]">
+                        <img src="assets/images/events/kojoauto-show-26.jpg" alt="Kojoauto Show '26 - Grand Finale Rave Flyer" class="w-full max-h-[360px] sm:max-h-[460px] md:max-h-[540px] object-contain rounded-xl transition-transform duration-500 group-hover:scale-[1.02]">
                         <span class="absolute bottom-5 left-1/2 -translate-x-1/2 bg-black/80 backdrop-blur-md text-white text-[11px] font-semibold px-3 py-1 rounded-full border border-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
                             <i class="fas fa-ticket-alt mr-1.5 text-red-400"></i>Click to Buy Tickets
                         </span>

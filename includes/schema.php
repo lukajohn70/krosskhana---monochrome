@@ -145,6 +145,24 @@ function ensureCoreTables(PDO $pdo) {
             ('Summer Championship', 'summer-championship-2024', 'upcoming', 'Coming Soon', 'July 2024', '2024-07-01', 'The ultimate test of precision and speed. The championship event of the season.', 'pictures/4.png', 'from-white to-gray-300', 'Learn More', '', 3, 1);
             ");
         }
+
+        // Ensure Kojoauto naming and slug stay consistent on existing rows
+        try {
+            $pdo->exec("
+                UPDATE events
+                SET
+                    title = REPLACE(REPLACE(REPLACE(REPLACE(title, 'Kojo Auto', 'Kojoauto'), 'kojo auto', 'Kojoauto'), 'KOJO AUTO', 'Kojoauto'), 'Kojo-Auto', 'Kojoauto'),
+                    description = REPLACE(REPLACE(REPLACE(REPLACE(description, 'Kojo Auto', 'Kojoauto'), 'kojo auto', 'Kojoauto'), 'KOJO AUTO', 'Kojoauto'), 'Kojo-Auto', 'Kojoauto'),
+                    slug = REPLACE(LOWER(slug), 'kojo-auto', 'kojoauto')
+                WHERE LOWER(title) LIKE '%kojo auto%'
+                   OR LOWER(title) LIKE '%kojo-auto%'
+                   OR LOWER(description) LIKE '%kojo auto%'
+                   OR LOWER(description) LIKE '%kojo-auto%'
+                   OR LOWER(slug) LIKE '%kojo-auto%'
+            ");
+        } catch (Throwable $e) {
+            error_log('ensureCoreTables: Kojoauto normalization error: ' . $e->getMessage());
+        }
     } catch (Throwable $e) {
         error_log('ensureCoreTables: events error: ' . $e->getMessage());
     }

@@ -91,14 +91,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         switch ($action) {
             case 'create':
-                $title = trim($input['title'] ?? '');
+                $title = normalizeKojoautoText(trim($input['title'] ?? ''));
                 $eventType = in_array($input['event_type'] ?? '', ['past', 'upcoming']) ? $input['event_type'] : 'upcoming';
                 $eventDateText = trim($input['event_date_text'] ?? '');
                 
                 $rawDate = trim($input['event_date'] ?? '');
                 $eventDate = (preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawDate)) ? $rawDate : null;
 
-                $description = trim($input['description'] ?? '');
+                $description = normalizeKojoautoText(trim($input['description'] ?? ''));
                 $badgeText = trim($input['badge_text'] ?? '');
                 if ($badgeText === '') {
                     $badgeText = ($eventType === 'past') ? 'Past Event' : 'Coming Soon';
@@ -128,6 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $slug = generateSlug($slug);
                 }
+                $slug = normalizeKojoautoSlug($slug);
 
                 // Prevent slug collision
                 $baseSlug = $slug;
@@ -180,14 +181,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     sendJSONResponse(['status' => 'error', 'message' => 'Invalid event ID'], 400);
                 }
 
-                $title = trim($input['title'] ?? '');
+                $title = normalizeKojoautoText(trim($input['title'] ?? ''));
                 $eventType = in_array($input['event_type'] ?? '', ['past', 'upcoming']) ? $input['event_type'] : 'upcoming';
                 $eventDateText = trim($input['event_date_text'] ?? '');
                 
                 $rawDate = trim($input['event_date'] ?? '');
                 $eventDate = (preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawDate)) ? $rawDate : null;
 
-                $description = trim($input['description'] ?? '');
+                $description = normalizeKojoautoText(trim($input['description'] ?? ''));
                 $badgeText = trim($input['badge_text'] ?? '');
                 if ($badgeText === '') {
                     $badgeText = ($eventType === 'past') ? 'Past Event' : 'Coming Soon';
@@ -217,6 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $slug = generateSlug($slug);
                 }
+                $slug = normalizeKojoautoSlug($slug);
 
                 // Prevent slug collision
                 $baseSlug = $slug;

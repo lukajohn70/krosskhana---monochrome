@@ -28,9 +28,16 @@ $kojoFallbackEvent = [
 if ($pdo) {
     try {
         if (!empty($slug)) {
-            $stmt = $pdo->prepare("SELECT * FROM events WHERE slug = ? AND is_active = 1 LIMIT 1");
-            $stmt->execute([$slug]);
+            $normalizedSlug = normalizeKojoautoSlug($slug);
+            $compactSlug = str_replace('-', '', $normalizedSlug);
+            $stmt = $pdo->prepare("SELECT * FROM events WHERE (slug = ? OR LOWER(slug) = ? OR REPLACE(LOWER(slug), '-', '') = ?) AND is_active = 1 LIMIT 1");
+            $stmt->execute([$slug, $normalizedSlug, $compactSlug]);
             $event = $stmt->fetch();
+
+            if (!$event && stripos($slug, 'kojo') !== false) {
+                $stmt = $pdo->query("SELECT * FROM events WHERE is_active = 1 AND (LOWER(slug) LIKE '%kojo%' OR LOWER(title) LIKE '%kojo%') ORDER BY event_type ASC, sort_order ASC, id DESC LIMIT 1");
+                $event = $stmt ? $stmt->fetch() : null;
+            }
         }
 
         if (!$event && $id > 0) {
@@ -57,6 +64,8 @@ if (!$event) {
     header("Location: index.php#events");
     exit;
 }
+
+$event = normalizeKojoautoEvent($event);
 
 // Prepare display values
 $isKojoEvent = (

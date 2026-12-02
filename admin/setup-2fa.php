@@ -32,28 +32,35 @@ if (empty($_SESSION['setup_2fa_secret'])) {
 }
 $secret = $_SESSION['setup_2fa_secret'];
 
-$error = '';
-$info = '';
+$error = $_SESSION['admin_2fa_flash_error'] ?? '';
+$info = $_SESSION['admin_2fa_flash_info'] ?? '';
+unset($_SESSION['admin_2fa_flash_error'], $_SESSION['admin_2fa_flash_info']);
 $setupSuccess = false;
 $generatedRecoveryCodes = [];
 
-// Handle Email OTP Request
-if (isset($_GET['send_email_code']) && $_GET['send_email_code'] === '1') {
+// Handle Email OTP Request (GET only + PRG redirect so refresh/POST never overwrites the issued code)
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['send_email_code']) && $_GET['send_email_code'] === '1') {
     $emailOtp = generateEmailOtp();
     $updateStmt = $pdo->prepare("UPDATE admin_users SET temp_2fa_code = ?, temp_2fa_expires_at = DATE_ADD(NOW(), INTERVAL 10 MINUTE) WHERE id = ?");
     $updateStmt->execute([$emailOtp, $user['id']]);
 
-    sendTwoFactorEmailCode($user['email'], $emailOtp, $user['username']);
-    $info = "A 6-digit confirmation code has been emailed to " . htmlspecialchars($user['email']) . ". (Valid for 10 minutes)";
-    if (DEVELOPMENT_MODE) {
-        $info .= " [Dev code: $emailOtp]";
+    $sent = sendTwoFactorEmailCode($user['email'], $emailOtp, $user['username']);
+    if ($sent) {
+        $flashInfo = "A 6-digit confirmation code has been emailed to " . $user['email'] . ". (Valid for 10 minutes)";
+        if (DEVELOPMENT_MODE) {
+            $flashInfo .= " [Dev code: $emailOtp]";
+        }
+        $_SESSION['admin_2fa_flash_info'] = $flashInfo;
+    } else {
+        $_SESSION['admin_2fa_flash_error'] = "Failed to send confirmation email to " . $user['email'] . ". Please verify SMTP settings or use your Authenticator App.";
     }
+    header('Location: setup-2fa.php');
+    exit;
 }
 
 // Handle Form Submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $code = trim($_POST['code'] ?? '');
-    $code = str_replace([' ', '-'], '', $code);
+    $code = preg_replace('/[^0-9]/', '', trim($_POST['code'] ?? ''));
 
     if (empty($code)) {
         $error = 'Please enter the 6-digit verification code.';
@@ -66,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // 2. Or verify Email OTP if active
-        if (!$verified && !empty($user['temp_2fa_code']) && !empty($user['temp_2fa_expires_at'])) {
+        if (!$verified) {
             $checkStmt = $pdo->prepare("SELECT id FROM admin_users WHERE id = ? AND temp_2fa_code = ? AND temp_2fa_expires_at > NOW() LIMIT 1");
             $checkStmt->execute([$user['id'], $code]);
             if ($checkStmt->fetch()) {
@@ -225,14 +232,14 @@ $formattedSecret = implode(' ', str_split($secret, 4));
                     <div class="border-t border-white/10"></div>
 
                     <!-- Step 2: Verification Code -->
-                    <form class="space-y-4" method="POST">
+                    <form class="space-y-4" method="POST" action="setup-2fa.php">
                         <div class="flex items-center gap-2 text-white font-semibold text-sm">
                             <span class="w-6 h-6 rounded-full bg-white text-black text-xs font-bold flex items-center justify-center">2</span>
                             <span>Enter the 6-Digit Code</span>
                         </div>
 
                         <div>
-                            <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" required autofocus autocomplete="one-time-code"
+                            <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9\s-]*" maxlength="8" required autofocus autocomplete="one-time-code"
                                    class="text-center font-mono tracking-widest text-2xl appearance-none block w-full py-3 px-4 border border-white/20 rounded-xl placeholder-gray-500 text-white bg-white/10 focus:outline-none focus:ring-2 focus:ring-gray-500"
                                    placeholder="000000">
                         </div>

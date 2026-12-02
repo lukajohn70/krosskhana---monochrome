@@ -33,21 +33,29 @@ if (empty($user['two_factor_enabled']) || empty($user['two_factor_secret'])) {
     exit;
 }
 
-$error = '';
-$info = '';
+$error = $_SESSION['admin_2fa_flash_error'] ?? '';
+$info = $_SESSION['admin_2fa_flash_info'] ?? '';
+unset($_SESSION['admin_2fa_flash_error'], $_SESSION['admin_2fa_flash_info']);
 $useRecoveryMode = isset($_GET['recovery']) && $_GET['recovery'] === '1';
 
-// Handle email code request
-if (isset($_GET['send_email_code']) && $_GET['send_email_code'] === '1') {
+// Handle email code request (GET only + PRG redirect so refresh/POST never overwrites the issued code)
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['send_email_code']) && $_GET['send_email_code'] === '1') {
     $emailOtp = generateEmailOtp();
     $updateStmt = $pdo->prepare("UPDATE admin_users SET temp_2fa_code = ?, temp_2fa_expires_at = DATE_ADD(NOW(), INTERVAL 10 MINUTE) WHERE id = ?");
     $updateStmt->execute([$emailOtp, $user['id']]);
 
-    sendTwoFactorEmailCode($user['email'], $emailOtp, $user['username']);
-    $info = "A 6-digit verification code has been sent to " . htmlspecialchars($user['email']) . ". (Valid for 10 minutes)";
-    if (DEVELOPMENT_MODE) {
-        $info .= " [Dev code: $emailOtp]";
+    $sent = sendTwoFactorEmailCode($user['email'], $emailOtp, $user['username']);
+    if ($sent) {
+        $flashInfo = "A 6-digit verification code has been sent to " . $user['email'] . ". (Valid for 10 minutes)";
+        if (DEVELOPMENT_MODE) {
+            $flashInfo .= " [Dev code: $emailOtp]";
+        }
+        $_SESSION['admin_2fa_flash_info'] = $flashInfo;
+    } else {
+        $_SESSION['admin_2fa_flash_error'] = "Failed to send verification email to " . $user['email'] . ". Please use your Authenticator App or a recovery code.";
     }
+    header('Location: verify-2fa.php');
+    exit;
 }
 
 // Handle Verification
@@ -84,8 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         // 6-digit Code Verification
-        $code = trim($_POST['code'] ?? '');
-        $code = str_replace([' ', '-'], '', $code);
+        $code = preg_replace('/[^0-9]/', '', trim($_POST['code'] ?? ''));
 
         if (empty($code)) {
             $error = 'Please enter your 6-digit authentication code.';
@@ -98,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             // 2. Check temporary email code
-            if (!$verified && !empty($user['temp_2fa_code']) && !empty($user['temp_2fa_expires_at'])) {
+            if (!$verified) {
                 $emailStmt = $pdo->prepare("SELECT id FROM admin_users WHERE id = ? AND temp_2fa_code = ? AND temp_2fa_expires_at > NOW() LIMIT 1");
                 $emailStmt->execute([$user['id'], $code]);
                 if ($emailStmt->fetch()) {
@@ -177,7 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <?php if ($useRecoveryMode): ?>
                 <!-- Recovery Code Form -->
-                <form class="space-y-6" method="POST">
+                <form class="space-y-6" method="POST" action="verify-2fa.php?recovery=1">
                     <input type="hidden" name="is_recovery" value="1">
                     <div>
                         <label for="recovery_code" class="block text-sm font-medium text-gray-300">
@@ -205,7 +212,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <?php else: ?>
                 <!-- Standard 6-Digit Code Form -->
-                <form class="space-y-6" method="POST">
+                <form class="space-y-6" method="POST" action="verify-2fa.php">
                     <div>
                         <label for="code" class="block text-sm font-medium text-gray-300 text-center">
                             Enter 6-Digit Authentication Code
@@ -213,7 +220,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <p class="text-xs text-gray-400 text-center mt-1 mb-4">
                             From your Authenticator App (Google Authenticator, Microsoft Authenticator, etc.)
                         </p>
-                        <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" required autofocus autocomplete="one-time-code"
+                        <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9\s-]*" maxlength="8" required autofocus autocomplete="one-time-code"
                                class="text-center font-mono tracking-widest text-3xl appearance-none block w-full py-3 px-4 border border-white/20 rounded-xl placeholder-gray-500 text-white bg-white/10 focus:outline-none focus:ring-2 focus:ring-gray-500"
                                placeholder="000000">
                     </div>

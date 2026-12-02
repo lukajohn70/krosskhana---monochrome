@@ -321,3 +321,38 @@ function getCurrentURL() {
     
     return $protocol . '://' . $host . $uri;
 }
+
+/**
+ * Normalize split/hyphenated Kojo Auto variants to "Kojoauto" in display text.
+ */
+function normalizeKojoautoText($text) {
+    if ($text === null || $text === '') {
+        return $text;
+    }
+    return preg_replace('/\bkojo[\s_-]*auto\b/i', 'Kojoauto', (string)$text);
+}
+
+/**
+ * Normalize Kojoauto event slugs so "kojo-auto" becomes "kojoauto".
+ */
+function normalizeKojoautoSlug($slug) {
+    if ($slug === null || $slug === '') {
+        return $slug;
+    }
+    return preg_replace('/kojo[-_]+auto/i', 'kojoauto', strtolower((string)$slug));
+}
+
+/**
+ * Normalize Kojoauto naming fields across an event record before rendering or saving.
+ */
+function normalizeKojoautoEvent(array $event) {
+    foreach (['title', 'description', 'badge_text', 'button_text'] as $field) {
+        if (isset($event[$field])) {
+            $event[$field] = normalizeKojoautoText($event[$field]);
+        }
+    }
+    if (isset($event['slug'])) {
+        $event['slug'] = normalizeKojoautoSlug($event['slug']);
+    }
+    return $event;
+}
