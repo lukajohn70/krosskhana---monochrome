@@ -1186,6 +1186,46 @@ try {
                     </div>
                 <?php endif; ?>
             </div>
+
+            <!-- Events Tab Newsletter Signup Strip -->
+            <div class="max-w-5xl mx-auto mt-14">
+                <div class="bg-white/5 backdrop-blur-xl rounded-2xl p-6 sm:p-8 border border-white/15 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="lg:max-w-md">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-600/20 text-red-400 border border-red-500/30 mb-3">
+                            <i class="fas fa-envelope-open-text"></i>
+                            <span>Insider Access</span>
+                        </div>
+                        <h4 class="text-xl sm:text-2xl font-black text-white font-orbitron tracking-tight">
+                            Join the Krosskhana Mailing List
+                        </h4>
+                        <p class="text-xs sm:text-sm text-gray-300 mt-1.5 leading-relaxed">
+                            Be first in line for ticket releases, DJ lineups, VIP paddock passes, and upcoming race dates.
+                        </p>
+                    </div>
+
+                    <div class="flex-1 w-full">
+                        <form id="events-newsletter-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <input type="hidden" name="source_tag" value="Events Tab" />
+                            <div class="sm:col-span-4">
+                                <input type="text" name="name" placeholder="Full name" required
+                                    class="w-full px-4 py-3 bg-black/60 border border-white/15 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />
+                            </div>
+                            <div class="sm:col-span-5">
+                                <input type="email" name="email" placeholder="Email address" required
+                                    class="w-full px-4 py-3 bg-black/60 border border-white/15 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />
+                            </div>
+                            <div class="sm:col-span-3">
+                                <button type="submit"
+                                    class="w-full h-full px-5 py-3 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+                                    <i class="fas fa-paper-plane text-xs"></i>
+                                    <span>Join List</span>
+                                </button>
+                            </div>
+                        </form>
+                        <div id="events-newsletter-message" class="mt-3 text-xs hidden"></div>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -1692,6 +1732,38 @@ try {
                         </div>
                     </div>
                 </div>
+
+                <!-- Event Details Mailing List Signup -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-white/5 border border-red-500/30">
+                    <div class="flex items-center gap-2.5 mb-2">
+                        <span class="w-7 h-7 rounded-lg bg-red-600/20 text-red-400 border border-red-500/30 flex items-center justify-center shrink-0">
+                            <i class="fas fa-envelope-open-text text-xs"></i>
+                        </span>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-white font-orbitron">Get Event Updates</h4>
+                            <p class="text-[11px] text-gray-400">Join the Krosskhana mailing list for lineup drops &amp; ticket alerts.</p>
+                        </div>
+                    </div>
+                    <form id="modal-event-newsletter-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mt-3">
+                        <input type="hidden" id="modal-newsletter-source-tag" name="source_tag" value="Event Details Modal" />
+                        <div class="sm:col-span-4">
+                            <input type="text" name="name" placeholder="Full name" required
+                                class="w-full px-3.5 py-2.5 bg-black/60 border border-white/15 rounded-xl text-xs text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />
+                        </div>
+                        <div class="sm:col-span-5">
+                            <input type="email" name="email" placeholder="Email address" required
+                                class="w-full px-3.5 py-2.5 bg-black/60 border border-white/15 rounded-xl text-xs text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />
+                        </div>
+                        <div class="sm:col-span-3">
+                            <button type="submit"
+                                class="w-full h-full px-4 py-2.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                                <i class="fas fa-paper-plane text-[11px]"></i>
+                                <span>Join List</span>
+                            </button>
+                        </div>
+                    </form>
+                    <div id="modal-event-newsletter-message" class="mt-2.5 text-xs hidden"></div>
+                </div>
             </div>
 
             <!-- Footer Action Buttons -->
@@ -1726,6 +1798,16 @@ try {
             document.getElementById('modal-event-date').innerHTML = `<i class="fas fa-calendar-alt mr-1.5"></i> ${eventData.date_text || 'Date TBA'}`;
             document.getElementById('modal-event-title').textContent = eventData.title || '';
             document.getElementById('modal-event-desc').textContent = eventData.description || '';
+
+            const modalSourceTag = document.getElementById('modal-newsletter-source-tag');
+            if (modalSourceTag) {
+                modalSourceTag.value = eventData.title || 'Event Details Modal';
+            }
+            const modalNewsMsg = document.getElementById('modal-event-newsletter-message');
+            if (modalNewsMsg) {
+                modalNewsMsg.classList.add('hidden');
+                modalNewsMsg.innerHTML = '';
+            }
 
             // Primary CTA link
             const ctaBtn = document.getElementById('modal-event-primary-cta');
@@ -1852,57 +1934,55 @@ try {
 
     <!-- Newsletter Form JavaScript -->
     <script>
-        document.getElementById('newsletter-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const formData = new FormData(this);
-            const submitBtn = this.querySelector('button[type="submit"]');
-            const messageDiv = document.getElementById('newsletter-message');
-            
-            // Show loading state
-            const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subscribing...';
-            submitBtn.disabled = true;
-            
-            // Hide any previous messages
-            messageDiv.classList.add('hidden');
-            
-            // Submit form
-            fetch('forms/process-newsletter.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.status === 'success') {
-                    // Show success message
-                    messageDiv.innerHTML = `<span class="text-green-400">${data.message}</span>`;
+        function bindNewsletterForm(formId, messageId) {
+            const form = document.getElementById(formId);
+            const messageDiv = document.getElementById(messageId);
+            if (!form || !messageDiv) return;
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const formData = new FormData(this);
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subscribing...';
+                submitBtn.disabled = true;
+                messageDiv.classList.add('hidden');
+
+                fetch('forms/process-newsletter.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        messageDiv.innerHTML = `<span class="text-green-400">${data.message}</span>`;
+                        messageDiv.classList.remove('hidden');
+                        this.reset();
+                        setTimeout(() => {
+                            messageDiv.classList.add('hidden');
+                        }, 5000);
+                    } else {
+                        messageDiv.innerHTML = `<span class="text-red-400">${data.message}</span>`;
+                        messageDiv.classList.remove('hidden');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    messageDiv.innerHTML = '<span class="text-red-400">An error occurred. Please try again.</span>';
                     messageDiv.classList.remove('hidden');
-                    
-                    // Reset form
-                    this.reset();
-                    
-                    // Hide message after 5 seconds
-                    setTimeout(() => {
-                        messageDiv.classList.add('hidden');
-                    }, 5000);
-                } else {
-                    // Show error message
-                    messageDiv.innerHTML = `<span class="text-red-400">${data.message}</span>`;
-                    messageDiv.classList.remove('hidden');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                messageDiv.innerHTML = '<span class="text-red-400">An error occurred. Please try again.</span>';
-                messageDiv.classList.remove('hidden');
-            })
-            .finally(() => {
-                // Reset button state
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
+                })
+                .finally(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                });
             });
-        });
+        }
+
+        bindNewsletterForm('newsletter-form', 'newsletter-message');
+        bindNewsletterForm('events-newsletter-form', 'events-newsletter-message');
+        bindNewsletterForm('modal-event-newsletter-form', 'modal-event-newsletter-message');
     </script>
 
 
