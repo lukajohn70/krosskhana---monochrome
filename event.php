@@ -88,10 +88,6 @@ if ($pointsToParticipate && ($isKojoEvent || $isUpcoming)) {
 $buttonText = htmlspecialchars($event['button_text'] ?: ($isUpcoming ? 'Get Tickets Now' : 'View Highlights'));
 $isExternalLink = !empty($buttonLink) && (strpos($buttonLink, 'http://') === 0 || strpos($buttonLink, 'https://') === 0);
 $gradient = !empty($event['gradient_theme']) ? $event['gradient_theme'] : 'from-white to-gray-300';
-$eventDate = trim((string)($event['event_date'] ?? ''));
-if ($isKojoEvent && (empty($eventDate) || $eventDate === '2026-12-05')) {
-    $eventDate = '2026-12-05T15:00:00+01:00';
-}
 $venueText = $isKojoEvent ? "1209 Shehu Yar'Adua Way, Mabushi, Abuja" : 'Abuja, Nigeria';
 
 // Build canonical URL for OpenGraph
@@ -272,45 +268,6 @@ $absoluteImageUrl = (strpos($imageUrl, 'http') === 0) ? $imageUrl : (rtrim(SITE_
             </div>
         </section>
 
-        <!-- Countdown Bar (If upcoming date is set) -->
-        <?php if ($isUpcoming && !empty($eventDate)): ?>
-        <section class="bg-gradient-to-r from-gray-900 via-gray-950 to-gray-900 border-b border-white/10 py-6 px-4">
-            <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white border border-white/20">
-                        <i class="fas fa-clock text-lg"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-sm uppercase tracking-wider text-white">Event Countdown</h4>
-                        <p class="text-xs text-gray-400">Time remaining until lights out</p>
-                    </div>
-                </div>
-
-                <div id="countdown-timer" data-target="<?php echo htmlspecialchars($eventDate); ?>" class="flex items-center gap-4 text-center">
-                    <div class="bg-black/60 border border-white/10 px-4 py-2 rounded-xl min-w-[70px]">
-                        <span id="cd-days" class="text-2xl font-black text-white font-orbitron">00</span>
-                        <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Days</p>
-                    </div>
-                    <span class="text-gray-600 font-bold">:</span>
-                    <div class="bg-black/60 border border-white/10 px-4 py-2 rounded-xl min-w-[70px]">
-                        <span id="cd-hours" class="text-2xl font-black text-white font-orbitron">00</span>
-                        <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Hours</p>
-                    </div>
-                    <span class="text-gray-600 font-bold">:</span>
-                    <div class="bg-black/60 border border-white/10 px-4 py-2 rounded-xl min-w-[70px]">
-                        <span id="cd-minutes" class="text-2xl font-black text-white font-orbitron">00</span>
-                        <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Mins</p>
-                    </div>
-                    <span class="text-gray-600 font-bold">:</span>
-                    <div class="bg-black/60 border border-white/10 px-4 py-2 rounded-xl min-w-[70px]">
-                        <span id="cd-seconds" class="text-2xl font-black text-white font-orbitron">00</span>
-                        <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Secs</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <?php endif; ?>
-
         <!-- Event Explanatory Body -->
         <section class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
@@ -488,35 +445,35 @@ $absoluteImageUrl = (strpos($imageUrl, 'http') === 0) ? $imageUrl : (rtrim(SITE_
                         </div>
                     </div>
 
-                    <!-- Mailing List Harvest Form -->
-                    <div id="event-mailing-list" class="bg-gradient-to-br from-white/10 via-white/5 to-black rounded-2xl p-6 border border-red-500/30 shadow-[0_15px_40px_rgba(220,38,38,0.12)]">
-                        <div class="flex items-center space-x-3 mb-2 text-white">
-                            <div class="w-9 h-9 rounded-xl bg-red-600/20 text-red-400 flex items-center justify-center border border-red-500/30 shrink-0">
-                                <i class="fas fa-envelope-open-text text-sm"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-sm font-orbitron uppercase tracking-wider">Join Our Mailing List</h4>
-                                <p class="text-[11px] text-gray-400">VIP updates, DJ lineups &amp; event drops</p>
-                            </div>
+                    <?php if ($isKojoEvent): ?>
+                    <!-- Mailing List Harvest Form (Kojoauto Show '26 Only) -->
+                    <div id="event-mailing-list" class="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/15 shadow-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-600/20 text-red-400 border border-red-500/30 mb-3">
+                            <i class="fas fa-envelope-open-text"></i>
+                            <span>Insider Access</span>
                         </div>
-                        <p class="text-xs text-gray-300 leading-relaxed mb-4">
-                            Sign up to receive exclusive updates, early-bird ticket alerts, and race-day schedules directly from Krosskhana.
+                        <h4 class="text-lg font-black text-white font-orbitron tracking-tight">
+                            Join the Krosskhana Mailing List
+                        </h4>
+                        <p class="text-xs text-gray-300 mt-1.5 leading-relaxed mb-4">
+                            Be first in line for ticket releases, DJ lineups, VIP paddock passes, and upcoming race dates.
                         </p>
                         <form id="event-newsletter-form" class="space-y-3">
                             <input type="hidden" name="source_tag" value="<?php echo $title; ?>" />
                             <div>
-                                <input type="text" name="name" placeholder="Your Full Name" required class="w-full px-4 py-2.5 bg-black/60 border border-white/15 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />
+                                <input type="text" name="name" placeholder="Full name" required class="w-full px-4 py-3 bg-black/60 border border-white/15 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />
                             </div>
                             <div>
-                                <input type="email" name="email" placeholder="Your Email Address" required class="w-full px-4 py-2.5 bg-black/60 border border-white/15 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />
+                                <input type="email" name="email" placeholder="Email address" required class="w-full px-4 py-3 bg-black/60 border border-white/15 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />
                             </div>
-                            <button type="submit" class="w-full py-3 bg-gradient-to-r from-white to-gray-300 hover:from-gray-100 hover:to-gray-400 text-black font-bold rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2">
+                            <button type="submit" class="w-full py-3 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2">
                                 <i class="fas fa-paper-plane text-xs"></i>
-                                <span>Subscribe to Mailing List</span>
+                                <span>Join List</span>
                             </button>
                         </form>
                         <div id="event-newsletter-message" class="mt-3 text-xs hidden"></div>
                     </div>
+                    <?php endif; ?>
 
                     <!-- Safety Guarantee -->
                     <div class="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10">
@@ -595,52 +552,6 @@ $absoluteImageUrl = (strpos($imageUrl, 'http') === 0) ? $imageUrl : (rtrim(SITE_
             copyCurrentLink();
         }
     }
-
-    // Countdown Clock script
-    (function initEventCountdown() {
-        const countdownContainer = document.getElementById('countdown-timer');
-        if (!countdownContainer) return;
-
-        const rawTarget = (countdownContainer.getAttribute('data-target') || '').trim();
-        if (!rawTarget) return;
-
-        const normalizedTarget = /^\d{4}-\d{2}-\d{2}$/.test(rawTarget)
-            ? rawTarget + 'T15:00:00+01:00'
-            : rawTarget;
-        const targetDate = new Date(normalizedTarget).getTime();
-        if (Number.isNaN(targetDate)) return;
-
-        const daysEl = document.getElementById('cd-days');
-        const hoursEl = document.getElementById('cd-hours');
-        const minutesEl = document.getElementById('cd-minutes');
-        const secondsEl = document.getElementById('cd-seconds');
-
-        function updateCountdown() {
-            const now = Date.now();
-            const diff = targetDate - now;
-
-            if (diff <= 0) {
-                if (daysEl) daysEl.textContent = '00';
-                if (hoursEl) hoursEl.textContent = '00';
-                if (minutesEl) minutesEl.textContent = '00';
-                if (secondsEl) secondsEl.textContent = '00';
-                return;
-            }
-
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-            if (daysEl) daysEl.textContent = String(days).padStart(2, '0');
-            if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
-            if (minutesEl) minutesEl.textContent = String(minutes).padStart(2, '0');
-            if (secondsEl) secondsEl.textContent = String(seconds).padStart(2, '0');
-        }
-
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
-    })();
 
     // Event Page Mailing List Signup Form
     const eventNewsletterForm = document.getElementById('event-newsletter-form');
