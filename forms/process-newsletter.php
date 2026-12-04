@@ -258,38 +258,43 @@ try {
         }
     }
 
-    // Send email notifications
-    require_once __DIR__ . '/../includes/form-notifications.php';
-    $notificationSystem = new FormNotificationSystem($pdo);
+    // Send email notifications (non-fatal if mail transport fails)
+    $notificationResult = ['user_confirmation' => false, 'admin_notification' => false];
+    try {
+        require_once __DIR__ . '/../includes/form-notifications.php';
+        $notificationSystem = new FormNotificationSystem($pdo);
 
-    $formData = [
-        'name' => $name,
-        'email' => $email,
-        'source_tag' => $sourceTag,
-        'form_mode' => $formMode,
-        'whatsapp_number' => $whatsappNumber,
-        'event_interests' => $eventInterestsDisplay,
-        'involvement_level' => $involvementLevel,
-        'car_make_model' => $carMakeModel,
-        'location' => $location,
-        'additional_notes' => $additionalNotes,
-        'keep_in_touch_consent' => $keepInTouchConsent,
-        'privacy_consent' => $privacyConsent
-    ];
+        $formData = [
+            'name' => $name,
+            'email' => $email,
+            'source_tag' => $sourceTag,
+            'form_mode' => $formMode,
+            'whatsapp_number' => $whatsappNumber,
+            'event_interests' => $eventInterestsDisplay,
+            'involvement_level' => $involvementLevel,
+            'car_make_model' => $carMakeModel,
+            'location' => $location,
+            'additional_notes' => $additionalNotes,
+            'keep_in_touch_consent' => $keepInTouchConsent,
+            'privacy_consent' => $privacyConsent
+        ];
 
-    $notificationResult = $notificationSystem->sendNewsletterNotifications($formData);
+        $notificationResult = $notificationSystem->sendNewsletterNotifications($formData);
 
-    // Log notification results
-    if ($notificationResult['user_confirmation']) {
-        error_log("Newsletter: Welcome email sent to $email");
-    } else {
-        error_log("Newsletter: Failed to send welcome email to $email");
-    }
+        // Log notification results
+        if (!empty($notificationResult['user_confirmation'])) {
+            error_log("Newsletter: Welcome email sent to $email");
+        } else {
+            error_log("Newsletter: Failed to send welcome email to $email");
+        }
 
-    if ($notificationResult['admin_notification']) {
-        error_log("Newsletter: Admin notification email sent");
-    } else {
-        error_log("Newsletter: Failed to send admin notification email");
+        if (!empty($notificationResult['admin_notification'])) {
+            error_log("Newsletter: Admin notification email sent");
+        } else {
+            error_log("Newsletter: Failed to send admin notification email");
+        }
+    } catch (Throwable $emailErr) {
+        error_log("Newsletter notification error: " . $emailErr->getMessage());
     }
 
     if ($isCommunityForm) {
@@ -300,7 +305,7 @@ try {
             'status' => 'success',
             'message' => $msg
         ]);
-    } elseif ($notificationResult['user_confirmation']) {
+    } elseif (!empty($notificationResult['user_confirmation'])) {
         sendJSONResponse([
             'status' => 'success',
             'message' => 'Successfully subscribed to our newsletter! Welcome email sent.'
@@ -312,7 +317,7 @@ try {
         ]);
     }
 
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     error_log("Newsletter subscription error: " . $e->getMessage());
     sendJSONResponse(['status' => 'error', 'message' => 'Failed to subscribe. Please try again.'], 500);
 }

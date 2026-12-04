@@ -405,19 +405,28 @@ $locationOptions = [
             method: 'POST',
             body: formData
         })
-        .then(response => response.json())
+        .then(async response => {
+            const rawText = await response.text();
+            let data = null;
+            try {
+                data = JSON.parse(rawText);
+            } catch (parseErr) {
+                throw new Error('Unexpected server response (' + response.status + ').');
+            }
+            return data;
+        })
         .then(data => {
-            if (data.status === 'success') {
+            if (data && data.status === 'success') {
                 showFormMessage('success', data.message || 'Successfully subscribed!');
                 form.reset();
                 if (otherInterestWrap) otherInterestWrap.classList.add('hidden');
                 syncLocationUI();
             } else {
-                showFormMessage('error', data.message || 'Please check your details and try again.');
+                showFormMessage('error', (data && data.message) || 'Please check your details and try again.');
             }
         })
-        .catch(() => {
-            showFormMessage('error', 'An error occurred while submitting. Please try again.');
+        .catch(err => {
+            showFormMessage('error', (err && err.message) ? err.message + ' Please try again.' : 'An error occurred while submitting. Please try again.');
         })
         .finally(() => {
             submitBtn.innerHTML = originalHTML;

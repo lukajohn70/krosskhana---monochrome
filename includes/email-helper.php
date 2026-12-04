@@ -159,10 +159,12 @@ class EmailHelper {
             }
             
             // Content
+            $mail->CharSet = 'UTF-8';
+            $mail->Encoding = 'quoted-printable';
             $mail->isHTML(true);
             $mail->Subject = $subject;
             $mail->Body = $content;
-            $mail->AltBody = strip_tags($content);
+            $mail->AltBody = function_exists('getEmailPlainText') ? getEmailPlainText($content) : strip_tags($content);
             
             $result = $mail->send();
             error_log("Email sent successfully via PHPMailer to: " . $to);
@@ -192,9 +194,12 @@ class EmailHelper {
         ];
         
         $headerStr = implode("\r\n", $headers);
-        $result = @mail($to, $subject, $content, $headerStr, '-f' . $safeFrom);
+        $encodedSubject = preg_match('/[^\x20-\x7E]/', (string)$subject)
+            ? '=?UTF-8?B?' . base64_encode((string)$subject) . '?='
+            : $subject;
+        $result = @mail($to, $encodedSubject, $content, $headerStr, '-f' . $safeFrom);
         if (!$result) {
-            $result = @mail($to, $subject, $content, $headerStr);
+            $result = @mail($to, $encodedSubject, $content, $headerStr);
         }
         if ($result) {
             error_log("Email sent via PHP mail() to: " . $to);
@@ -246,19 +251,27 @@ class EmailHelper {
     private function processLinksForTracking($content, $token) {
         $baseUrl = $this->getBaseUrl();
         
-        // Find all links and replace them with tracking links
-        $pattern = '/<a\s+href=["\']([^"\']+)["\'][^>]*>(.*?)<\/a>/i';
+        // Replace href on trackable links while preserving inline styles and other attributes
+        $pattern = '/<a\b([^>]*?)\bhref=(["\'])([^"\']+)\2([^>]*)>/i';
         $content = preg_replace_callback($pattern, function($matches) use ($baseUrl, $token) {
-            $originalUrl = $matches[1];
-            $linkText = $matches[2];
+            $beforeHref = $matches[1];
+            $quote = $matches[2];
+            $originalUrl = $matches[3];
+            $afterHref = $matches[4];
             
-            // Skip if it's already a tracking link or unsubscribe link
-            if (strpos($originalUrl, 'tracking.php') !== false || strpos($originalUrl, 'unsubscribe') !== false) {
+            // Skip tracking links, unsubscribe links, anchor jumps, and mailto/tel links
+            if (
+                strpos($originalUrl, 'tracking.php') !== false ||
+                strpos($originalUrl, 'unsubscribe') !== false ||
+                stripos($originalUrl, 'mailto:') === 0 ||
+                stripos($originalUrl, 'tel:') === 0 ||
+                strpos($originalUrl, '#') === 0
+            ) {
                 return $matches[0];
             }
             
             $trackingUrl = $baseUrl . '/admin/tracking.php?click=1&token=' . urlencode($token) . '&url=' . urlencode($originalUrl);
-            return '<a href="' . $trackingUrl . '">' . $linkText . '</a>';
+            return '<a' . $beforeHref . 'href=' . $quote . $trackingUrl . $quote . $afterHref . '>';
         }, $content);
         
         return $content;
