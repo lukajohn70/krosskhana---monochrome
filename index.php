@@ -1187,6 +1187,25 @@ try {
                     </div>
                 <?php endif; ?>
             </div>
+
+            <!-- Event Subscription CTA -->
+            <div class="max-w-4xl mx-auto mt-14">
+                <div class="bg-white/5 backdrop-blur-xl rounded-2xl p-6 sm:p-8 border border-white/15 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl">
+                    <div class="text-center sm:text-left">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-600/20 text-red-400 border border-red-500/30 mb-2">
+                            <i class="fas fa-bell"></i> Never Miss a Meet
+                        </span>
+                        <h4 class="text-xl sm:text-2xl font-black text-white font-orbitron">Join the KrossKhana Community</h4>
+                        <p class="text-xs sm:text-sm text-gray-300 mt-1 max-w-xl">
+                            Get first word on meets, shows, track days, and experiences via WhatsApp &amp; email, and tell us what you want to see next.
+                        </p>
+                    </div>
+                    <a href="subscribe.php" class="shrink-0 px-6 py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-sm rounded-xl shadow-[0_8px_25px_rgba(220,38,38,0.35)] transition-all flex items-center gap-2 whitespace-nowrap font-orbitron">
+                        <i class="fas fa-paper-plane text-xs"></i>
+                        <span>Subscribe to Events</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -1597,12 +1616,21 @@ try {
                                class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-gray-400 transition-colors duration-300" />
                         <input type="email" name="email" placeholder="Enter your email" required
                                class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-gray-400 transition-colors duration-300" />
+                        <label class="flex items-start gap-2.5 text-xs text-gray-300 cursor-pointer">
+                            <input type="checkbox" name="privacy_consent" value="1" required
+                                   class="mt-0.5 w-4 h-4 rounded border-gray-500 bg-gray-800 text-red-600 focus:ring-red-500 shrink-0" />
+                            <span>I agree to the <a href="privacy-policy.php" target="_blank" rel="noopener noreferrer" class="text-white underline hover:text-gray-300">Privacy Policy</a>.</span>
+                        </label>
                         <button type="submit"
                                 class="w-full px-4 py-2 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-500 hover:to-gray-600 text-white font-medium rounded-lg transition-all duration-300 transform hover:scale-105">
                             Subscribe
                         </button>
                     </form>
                     <div id="newsletter-message" class="mt-3 text-sm hidden"></div>
+                    <a href="subscribe.php" class="inline-flex items-center gap-1.5 text-xs text-gray-300 hover:text-white underline mt-3 transition-colors">
+                        <span>Subscribe to events &amp; WhatsApp updates</span>
+                        <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
                 </div>
             </div>
 
@@ -1698,10 +1726,16 @@ try {
 
             <!-- Footer Action Buttons -->
             <div class="p-6 bg-black/80 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <a id="modal-event-full-page" href="event.php" class="text-xs sm:text-sm font-semibold text-gray-300 hover:text-white flex items-center gap-2 transition-colors">
-                    <span>View Dedicated Event Page</span>
-                    <i class="fas fa-arrow-right text-xs"></i>
-                </a>
+                <div class="flex flex-wrap items-center gap-4">
+                    <a id="modal-event-full-page" href="event.php" class="text-xs sm:text-sm font-semibold text-gray-300 hover:text-white flex items-center gap-2 transition-colors">
+                        <span>View Dedicated Event Page</span>
+                        <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                    <a id="modal-event-subscribe-link" href="subscribe.php" class="text-xs sm:text-sm font-semibold text-red-400 hover:text-red-300 flex items-center gap-1.5 transition-colors">
+                        <i class="fas fa-bell text-xs"></i>
+                        <span>Subscribe to Updates</span>
+                    </a>
+                </div>
 
                 <div class="flex items-center gap-3 w-full sm:w-auto">
                     <button onclick="closeEventDetailsModal()" class="px-5 py-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-white rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors">
@@ -1755,6 +1789,11 @@ try {
             // Dedicated full page link
             const fullPageLink = document.getElementById('modal-event-full-page');
             fullPageLink.href = 'event.php?slug=' + encodeURIComponent(eventData.slug || '');
+
+            const modalSubLink = document.getElementById('modal-event-subscribe-link');
+            if (modalSubLink) {
+                modalSubLink.href = 'event.php?slug=' + encodeURIComponent(eventData.slug || '') + '#event-mailing-list';
+            }
 
             modal.classList.remove('hidden');
             document.body.classList.add('overflow-hidden');
@@ -1862,6 +1901,18 @@ try {
             form.addEventListener('submit', function(e) {
                 e.preventDefault();
 
+                const consentCheckbox = this.querySelector('input[name="privacy_consent"]');
+                if (consentCheckbox && !consentCheckbox.checked) {
+                    const errSpan = document.createElement('span');
+                    errSpan.className = 'text-red-400';
+                    errSpan.textContent = 'Please agree to the Privacy Policy to subscribe.';
+                    messageDiv.innerHTML = '';
+                    messageDiv.appendChild(errSpan);
+                    messageDiv.classList.remove('hidden');
+                    consentCheckbox.focus();
+                    return;
+                }
+
                 const formData = new FormData(this);
                 const submitBtn = this.querySelector('button[type="submit"]');
                 const originalText = submitBtn.innerHTML;
@@ -1876,21 +1927,32 @@ try {
                 })
                 .then(response => response.json())
                 .then(data => {
+                    const span = document.createElement('span');
                     if (data.status === 'success') {
-                        messageDiv.innerHTML = `<span class="text-green-400">${data.message}</span>`;
+                        span.className = 'text-green-400';
+                        span.textContent = data.message || 'Subscribed!';
+                        messageDiv.innerHTML = '';
+                        messageDiv.appendChild(span);
                         messageDiv.classList.remove('hidden');
                         this.reset();
                         setTimeout(() => {
                             messageDiv.classList.add('hidden');
                         }, 5000);
                     } else {
-                        messageDiv.innerHTML = `<span class="text-red-400">${data.message}</span>`;
+                        span.className = 'text-red-400';
+                        span.textContent = data.message || 'Please check your details and try again.';
+                        messageDiv.innerHTML = '';
+                        messageDiv.appendChild(span);
                         messageDiv.classList.remove('hidden');
                     }
                 })
                 .catch(error => {
                     console.error('Error:', error);
-                    messageDiv.innerHTML = '<span class="text-red-400">An error occurred. Please try again.</span>';
+                    const span = document.createElement('span');
+                    span.className = 'text-red-400';
+                    span.textContent = 'An error occurred. Please try again.';
+                    messageDiv.innerHTML = '';
+                    messageDiv.appendChild(span);
                     messageDiv.classList.remove('hidden');
                 })
                 .finally(() => {

@@ -359,6 +359,16 @@ function ensureCoreTables(PDO $pdo) {
             id INT AUTO_INCREMENT PRIMARY KEY,
             name VARCHAR(255) NOT NULL,
             email VARCHAR(255) NOT NULL UNIQUE,
+            whatsapp_number VARCHAR(50) NULL,
+            event_interests TEXT NULL,
+            involvement_level VARCHAR(150) NULL,
+            car_make_model VARCHAR(255) NULL,
+            location VARCHAR(150) NULL,
+            additional_notes TEXT NULL,
+            keep_in_touch_consent TINYINT(1) NOT NULL DEFAULT 0,
+            privacy_consent TINYINT(1) NOT NULL DEFAULT 0,
+            privacy_consent_at DATETIME NULL,
+            source_tag VARCHAR(150) NULL,
             status ENUM('active', 'unsubscribed') DEFAULT 'active',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -367,6 +377,25 @@ function ensureCoreTables(PDO $pdo) {
             INDEX idx_created_at (created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         ");
+
+        $newsCols = $pdo->query("SHOW COLUMNS FROM newsletter_subscriptions")->fetchAll(PDO::FETCH_COLUMN);
+        $expectedNewsCols = [
+            'whatsapp_number' => "ALTER TABLE newsletter_subscriptions ADD COLUMN whatsapp_number VARCHAR(50) NULL AFTER email",
+            'event_interests' => "ALTER TABLE newsletter_subscriptions ADD COLUMN event_interests TEXT NULL AFTER whatsapp_number",
+            'involvement_level' => "ALTER TABLE newsletter_subscriptions ADD COLUMN involvement_level VARCHAR(150) NULL AFTER event_interests",
+            'car_make_model' => "ALTER TABLE newsletter_subscriptions ADD COLUMN car_make_model VARCHAR(255) NULL AFTER involvement_level",
+            'location' => "ALTER TABLE newsletter_subscriptions ADD COLUMN location VARCHAR(150) NULL AFTER car_make_model",
+            'additional_notes' => "ALTER TABLE newsletter_subscriptions ADD COLUMN additional_notes TEXT NULL AFTER location",
+            'keep_in_touch_consent' => "ALTER TABLE newsletter_subscriptions ADD COLUMN keep_in_touch_consent TINYINT(1) NOT NULL DEFAULT 0 AFTER additional_notes",
+            'privacy_consent' => "ALTER TABLE newsletter_subscriptions ADD COLUMN privacy_consent TINYINT(1) NOT NULL DEFAULT 0 AFTER keep_in_touch_consent",
+            'privacy_consent_at' => "ALTER TABLE newsletter_subscriptions ADD COLUMN privacy_consent_at DATETIME NULL AFTER privacy_consent",
+            'source_tag' => "ALTER TABLE newsletter_subscriptions ADD COLUMN source_tag VARCHAR(150) NULL AFTER privacy_consent_at"
+        ];
+        foreach ($expectedNewsCols as $col => $sql) {
+            if (!in_array($col, $newsCols)) {
+                try { $pdo->exec($sql); } catch (Throwable $e) {}
+            }
+        }
 
         $pdo->exec("
         CREATE TABLE IF NOT EXISTS subscriber_tags (

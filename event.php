@@ -454,36 +454,23 @@ $absoluteImageUrl = (strpos($imageUrl, 'http') === 0) ? $imageUrl : (rtrim(SITE_
                         </div>
                     </div>
 
-                    <?php if ($isKojoEvent): ?>
-                    <!-- Mailing List Harvest Form (Kojoauto Show '26 Only) -->
-                    <div id="event-mailing-list" class="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/15 shadow-2xl">
+                    <!-- Event & Community Subscription Card -->
+                    <div class="bg-gradient-to-br from-red-600/15 via-white/5 to-black backdrop-blur-xl rounded-2xl p-6 border border-red-500/30 shadow-2xl">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-600/20 text-red-400 border border-red-500/30 mb-3">
                             <i class="fas fa-envelope-open-text"></i>
                             <span>Insider Access</span>
                         </div>
                         <h4 class="text-lg font-black text-white font-orbitron tracking-tight">
-                            Join the Krosskhana Mailing List
+                            Join the KrossKhana Community
                         </h4>
                         <p class="text-xs text-gray-300 mt-1.5 leading-relaxed mb-4">
-                            Be first in line for ticket releases, DJ lineups, VIP paddock passes, and upcoming race dates.
+                            Get first word on meets, events, ticket releases, and experiences via WhatsApp and email. Takes under a minute.
                         </p>
-                        <form id="event-newsletter-form" class="space-y-3 relative">
-                            <?php echo renderBotShieldFields('newsletter'); ?>
-                            <input type="hidden" name="source_tag" value="<?php echo $title; ?>" />
-                            <div>
-                                <input type="text" name="name" placeholder="Full name" required class="w-full px-4 py-3 bg-black/60 border border-white/15 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />
-                            </div>
-                            <div>
-                                <input type="email" name="email" placeholder="Email address" required class="w-full px-4 py-3 bg-black/60 border border-white/15 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors" />
-                            </div>
-                            <button type="submit" class="w-full py-3 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2">
-                                <i class="fas fa-paper-plane text-xs"></i>
-                                <span>Join List</span>
-                            </button>
-                        </form>
-                        <div id="event-newsletter-message" class="mt-3 text-xs hidden"></div>
+                        <a href="#event-mailing-list" class="w-full py-3 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2">
+                            <i class="fas fa-arrow-down text-xs"></i>
+                            <span>Subscribe to Event Updates</span>
+                        </a>
                     </div>
-                    <?php endif; ?>
 
                     <!-- Safety Guarantee -->
                     <div class="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10">
@@ -517,6 +504,17 @@ $absoluteImageUrl = (strpos($imageUrl, 'http') === 0) ? $imageUrl : (rtrim(SITE_
                 </div>
             </div>
         </section>
+
+        <!-- Full Event & Community Subscription Section -->
+        <section id="event-mailing-list" class="pb-16 sm:pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
+            <?php
+            $subscribeFormId = 'event-newsletter-form';
+            $subscribeMessageId = 'event-newsletter-message';
+            $subscribeSourceTag = html_entity_decode($title, ENT_QUOTES, 'UTF-8');
+            $subscribeHeading = 'Join the KrossKhana Community';
+            include __DIR__ . '/includes/community-subscribe-form.php';
+            ?>
+        </section>
     </main>
 
     <!-- Footer -->
@@ -524,12 +522,13 @@ $absoluteImageUrl = (strpos($imageUrl, 'http') === 0) ? $imageUrl : (rtrim(SITE_
         <div class="max-w-7xl mx-auto px-4 text-center">
             <img src="assets/logos/Krosskhana-05.png" alt="Krosskhana" class="h-12 w-auto mx-auto mb-4">
             <p class="text-gray-400 text-sm mb-4">Where automotive culture meets artistic expression. Experience the revolution.</p>
-            <div class="flex justify-center space-x-6 text-sm text-gray-400">
+            <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
                 <a href="index.php" class="hover:text-white transition-colors">Home</a>
                 <a href="index.php#events" class="hover:text-white transition-colors">Events</a>
+                <a href="subscribe.php" class="hover:text-white transition-colors">Subscribe</a>
                 <a href="index.php#participate" class="hover:text-white transition-colors">Participate</a>
                 <a href="corporate-partnership.php" class="hover:text-white transition-colors">Corporate</a>
-                <a href="contact.php" class="hover:text-white transition-colors">Contact</a>
+                <a href="privacy-policy.php" class="hover:text-white transition-colors">Privacy Policy</a>
             </div>
             <p class="text-gray-600 text-xs mt-8">© <?php echo date('Y'); ?> Krosskhana Motorsports. All rights reserved.</p>
         </div>
@@ -563,46 +562,6 @@ $absoluteImageUrl = (strpos($imageUrl, 'http') === 0) ? $imageUrl : (rtrim(SITE_
         }
     }
 
-    // Event Page Mailing List Signup Form
-    const eventNewsletterForm = document.getElementById('event-newsletter-form');
-    if (eventNewsletterForm) {
-        eventNewsletterForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const formData = new FormData(this);
-            const submitBtn = this.querySelector('button[type="submit"]');
-            const messageDiv = document.getElementById('event-newsletter-message');
-            const originalHTML = submitBtn.innerHTML;
-
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Subscribing...</span>';
-            submitBtn.disabled = true;
-            messageDiv.classList.add('hidden');
-
-            fetch('forms/process-newsletter.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.status === 'success') {
-                    messageDiv.innerHTML = `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300"><i class="fas fa-check-circle mr-1.5"></i>${data.message}</div>`;
-                    messageDiv.classList.remove('hidden');
-                    this.reset();
-                } else {
-                    messageDiv.innerHTML = `<div class="p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300"><i class="fas fa-exclamation-circle mr-1.5"></i>${data.message || 'Please check your details and try again.'}</div>`;
-                    messageDiv.classList.remove('hidden');
-                }
-            })
-            .catch(() => {
-                messageDiv.innerHTML = '<div class="p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300"><i class="fas fa-exclamation-circle mr-1.5"></i>An error occurred. Please try again.</div>';
-                messageDiv.classList.remove('hidden');
-            })
-            .finally(() => {
-                submitBtn.innerHTML = originalHTML;
-                submitBtn.disabled = false;
-            });
-        });
-    }
     // Photo Lightbox Modal
     function openPhotoLightbox(src, title, subtitle) {
         const modal = document.getElementById('photo-lightbox-modal');

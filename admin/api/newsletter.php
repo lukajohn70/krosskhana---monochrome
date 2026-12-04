@@ -69,6 +69,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Handle GET requests (read operations)
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $action = $_GET['action'] ?? '';
+    $singleId = intval($_GET['id'] ?? 0);
+
+    if ($singleId > 0) {
+        $stmt = $pdo->prepare("SELECT * FROM newsletter_subscriptions WHERE id = ? LIMIT 1");
+        $stmt->execute([$singleId]);
+        $subscriber = $stmt->fetch();
+        if (!$subscriber) {
+            sendJSONResponse(['status' => 'error', 'message' => 'Subscriber not found'], 404);
+        }
+        sendJSONResponse(['status' => 'success', 'data' => $subscriber]);
+    }
     
     if ($action === 'export') {
         // Export functionality
@@ -79,9 +90,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $params = [];
         
         if ($search) {
-            $whereConditions[] = "(name LIKE ? OR email LIKE ?)";
-            $params[] = "%$search%";
-            $params[] = "%$search%";
+            $whereConditions[] = "(name LIKE ? OR email LIKE ? OR whatsapp_number LIKE ? OR location LIKE ? OR involvement_level LIKE ? OR car_make_model LIKE ?)";
+            $like = "%$search%";
+            array_push($params, $like, $like, $like, $like, $like, $like);
         }
         
         if ($status) {
@@ -103,14 +114,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $output = fopen('php://output', 'w');
         
         // Add CSV headers
-        fputcsv($output, ['ID', 'Name', 'Email', 'Status', 'Date Subscribed']);
+        fputcsv($output, [
+            'ID',
+            'Name',
+            'Email',
+            'WhatsApp Number',
+            'Event Interests',
+            'Involvement Level',
+            'Car Make & Model',
+            'Location',
+            'Additional Notes',
+            'Keep in Touch Consent',
+            'Privacy Consent',
+            'Consent Timestamp',
+            'Source',
+            'Status',
+            'Date Subscribed'
+        ]);
         
         // Add data rows
         foreach ($data as $row) {
+            $interestsRaw = $row['event_interests'] ?? '';
+            $decodedInterests = json_decode((string)$interestsRaw, true);
+            $interestsFormatted = is_array($decodedInterests) ? implode('; ', $decodedInterests) : $interestsRaw;
+
             fputcsv($output, [
                 $row['id'],
                 $row['name'],
                 $row['email'],
+                $row['whatsapp_number'] ?? '',
+                $interestsFormatted,
+                $row['involvement_level'] ?? '',
+                $row['car_make_model'] ?? '',
+                $row['location'] ?? '',
+                $row['additional_notes'] ?? '',
+                !empty($row['keep_in_touch_consent']) ? 'Yes' : 'No',
+                !empty($row['privacy_consent']) ? 'Yes' : 'No',
+                $row['privacy_consent_at'] ?? '',
+                $row['source_tag'] ?? '',
                 $row['status'],
                 $row['created_at']
             ]);
@@ -133,9 +174,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $params = [];
     
     if ($search) {
-        $whereConditions[] = "(name LIKE ? OR email LIKE ?)";
-        $params[] = "%$search%";
-        $params[] = "%$search%";
+        $whereConditions[] = "(name LIKE ? OR email LIKE ? OR whatsapp_number LIKE ? OR location LIKE ? OR involvement_level LIKE ? OR car_make_model LIKE ?)";
+        $like = "%$search%";
+        array_push($params, $like, $like, $like, $like, $like, $like);
     }
     
     if ($status) {

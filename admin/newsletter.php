@@ -194,7 +194,10 @@ if ($pdo) {
                                 Subscriber
                             </th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Email
+                                Contact
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Involvement &amp; Interests
                             </th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 Status
@@ -210,7 +213,7 @@ if ($pdo) {
                     <tbody id="newsletter-table-body-desktop" class="bg-white divide-y divide-gray-200">
                         <!-- Content will be loaded via AJAX -->
                         <tr>
-                            <td colspan="5" class="px-6 py-12 text-center">
+                            <td colspan="6" class="px-6 py-12 text-center">
                                 <i class="fas fa-spinner fa-spin text-gray-600 text-2xl"></i>
                                 <p class="text-gray-600 mt-2">Loading subscribers...</p>
                             </td>
@@ -301,6 +304,24 @@ if ($pdo) {
                 });
         }
 
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatInterests(raw) {
+            if (!raw) return [];
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+            } catch (e) {}
+            return String(raw).split(',').map(s => s.trim()).filter(Boolean);
+        }
+
         function renderNewsletterTable(subscribers) {
             const desktopTbody = document.getElementById('newsletter-table-body-desktop');
             const mobileContainer = document.getElementById('newsletter-table-body-mobile');
@@ -308,7 +329,7 @@ if ($pdo) {
             if (!subscribers || subscribers.length === 0) {
                 desktopTbody.innerHTML = `
                 <tr>
-                    <td colspan="5" class="px-6 py-12 text-center">
+                    <td colspan="6" class="px-6 py-12 text-center">
                         <i class="fas fa-inbox text-gray-600 text-2xl"></i>
                         <p class="text-gray-600 mt-2">No subscribers found</p>
                     </td>
@@ -324,37 +345,54 @@ if ($pdo) {
             }
 
             // Desktop table
-            desktopTbody.innerHTML = subscribers.map(sub => `
+            desktopTbody.innerHTML = subscribers.map(sub => {
+                const interests = formatInterests(sub.event_interests);
+                const interestsPreview = interests.length > 0
+                    ? escapeHtml(interests.slice(0, 2).join(', ')) + (interests.length > 2 ? ` +${interests.length - 2} more` : '')
+                    : '<span class="text-gray-400">General newsletter</span>';
+
+                return `
                 <tr class="hover:bg-gray-50 transition-colors duration-300">
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="text-sm font-medium text-gray-900">${sub.name}</div>
+                        <div class="text-sm font-medium text-gray-900">${escapeHtml(sub.name)}</div>
+                        ${sub.location ? `<div class="text-xs text-gray-500"><i class="fas fa-map-marker-alt mr-1"></i>${escapeHtml(sub.location)}</div>` : ''}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="text-sm text-gray-600">${sub.email}</div>
+                        <div class="text-sm text-gray-700">${escapeHtml(sub.email)}</div>
+                        ${sub.whatsapp_number ? `<div class="text-xs text-green-700"><i class="fab fa-whatsapp mr-1"></i>${escapeHtml(sub.whatsapp_number)}</div>` : ''}
+                    </td>
+                    <td class="px-6 py-4">
+                        ${sub.involvement_level ? `<div class="text-xs font-semibold text-gray-800 mb-0.5">${escapeHtml(sub.involvement_level)}</div>` : ''}
+                        <div class="text-xs text-gray-500 max-w-xs truncate">${interestsPreview}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         <span class="px-2 py-1 text-xs font-medium rounded-full ${sub.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
-                            ${sub.status}
+                            ${escapeHtml(sub.status)}
                         </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         ${new Date(sub.created_at).toLocaleDateString()}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <button type="button" data-email="${(sub.email || '').replace(/"/g, '&quot;')}" data-name="${(sub.name || '').replace(/"/g, '&quot;')}" onclick="openSingleEmailModal(this.dataset.email, this.dataset.name)"
+                        <button type="button" onclick="viewNewsletter(${Number(sub.id)})"
+                            class="text-blue-600 hover:text-blue-800 mr-3 transition-colors duration-300">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                        <button type="button" data-email="${escapeHtml(sub.email)}" data-name="${escapeHtml(sub.name)}" onclick="openSingleEmailModal(this.dataset.email, this.dataset.name)"
                             class="text-red-600 hover:text-red-800 mr-3 transition-colors duration-300">
                             <i class="fas fa-envelope mr-1"></i>Email
                         </button>
-                        <button onclick="updateStatus(${sub.id}, '${sub.status === 'active' ? 'unsubscribed' : 'active'}')" 
+                        <button onclick="updateStatus(${Number(sub.id)}, '${sub.status === 'active' ? 'unsubscribed' : 'active'}')" 
                             class="text-gray-500 hover:text-gray-900 mr-3 transition-colors duration-300">
                             ${sub.status === 'active' ? 'Unsubscribe' : 'Activate'}
                         </button>
-                        <button onclick="deleteSubscriber(${sub.id})" class="text-gray-600 hover:text-gray-500 transition-colors duration-300">
+                        <button onclick="deleteSubscriber(${Number(sub.id)})" class="text-gray-600 hover:text-gray-500 transition-colors duration-300">
                             Delete
                         </button>
                     </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
 
             // Mobile cards - Enhanced for better mobile viewing
             mobileContainer.innerHTML = subscribers.map(sub => `
@@ -362,24 +400,37 @@ if ($pdo) {
                     <!-- Header with name and status -->
                     <div class="bg-gray-50 px-4 py-3 border-b border-gray-200">
                         <div class="flex items-center justify-between">
-                            <h3 class="font-semibold text-gray-900 text-base truncate">${sub.name}</h3>
+                            <h3 class="font-semibold text-gray-900 text-base truncate">${escapeHtml(sub.name)}</h3>
                             <span class="px-3 py-1 text-xs font-medium rounded-full ${sub.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} flex-shrink-0">
-                                ${sub.status}
+                                ${escapeHtml(sub.status)}
                             </span>
                         </div>
                     </div>
                     
                     <!-- Content section -->
-                    <div class="p-4 space-y-3">
-                        <!-- Email -->
+                    <div class="p-4 space-y-2.5">
                         <div class="flex items-start">
                             <i class="fas fa-envelope w-5 h-5 mr-3 text-gray-400 mt-0.5 flex-shrink-0"></i>
                             <div class="min-w-0 flex-1">
-                                <p class="text-sm text-gray-600 break-all">${sub.email}</p>
+                                <p class="text-sm text-gray-600 break-all">${escapeHtml(sub.email)}</p>
                             </div>
                         </div>
-                        
-                        <!-- Date -->
+                        ${sub.whatsapp_number ? `
+                        <div class="flex items-start">
+                            <i class="fab fa-whatsapp w-5 h-5 mr-3 text-green-600 mt-0.5 flex-shrink-0"></i>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm text-gray-600">${escapeHtml(sub.whatsapp_number)}</p>
+                            </div>
+                        </div>
+                        ` : ''}
+                        ${sub.involvement_level ? `
+                        <div class="flex items-start">
+                            <i class="fas fa-flag-checkered w-5 h-5 mr-3 text-gray-400 mt-0.5 flex-shrink-0"></i>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm text-gray-700 font-medium">${escapeHtml(sub.involvement_level)}</p>
+                            </div>
+                        </div>
+                        ` : ''}
                         <div class="flex items-start">
                             <i class="fas fa-calendar w-5 h-5 mr-3 text-gray-400 mt-0.5 flex-shrink-0"></i>
                             <div class="min-w-0 flex-1">
@@ -391,12 +442,16 @@ if ($pdo) {
                     <!-- Action buttons -->
                     <div class="bg-gray-50 px-4 py-3 border-t border-gray-200">
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <button onclick="updateStatus(${sub.id}, '${sub.status === 'active' ? 'unsubscribed' : 'active'}')" 
+                            <button onclick="viewNewsletter(${Number(sub.id)})"
+                                class="flex-1 px-3 py-2 text-sm font-medium bg-blue-50 text-blue-700 rounded-md hover:bg-blue-100 transition-colors duration-300">
+                                <i class="fas fa-eye mr-2"></i>View Details
+                            </button>
+                            <button onclick="updateStatus(${Number(sub.id)}, '${sub.status === 'active' ? 'unsubscribed' : 'active'}')" 
                                 class="flex-1 px-3 py-2 text-sm font-medium rounded-md transition-colors duration-300 ${sub.status === 'active' ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-green-100 text-green-700 hover:bg-green-200'}">
                                 <i class="fas ${sub.status === 'active' ? 'fa-user-times' : 'fa-user-check'} mr-2"></i>
                                 ${sub.status === 'active' ? 'Unsubscribe' : 'Activate'}
                             </button>
-                            <button onclick="deleteSubscriber(${sub.id})" 
+                            <button onclick="deleteSubscriber(${Number(sub.id)})" 
                                 class="flex-1 px-3 py-2 text-sm font-medium bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors duration-300">
                                 <i class="fas fa-trash mr-2"></i>
                                 Delete
@@ -553,50 +608,85 @@ if ($pdo) {
         }
 
         function showNewsletterModal(subscriber) {
+            closeNewsletterModal();
             const modal = document.createElement('div');
             modal.className = 'fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50';
             modal.id = 'newsletter-modal';
+            const interests = formatInterests(subscriber.event_interests);
+            const interestsHtml = interests.length > 0
+                ? interests.map(i => `<span class="inline-block px-2.5 py-1 text-xs rounded-full bg-gray-100 text-gray-800 border border-gray-200 mr-1.5 mb-1.5">${escapeHtml(i)}</span>`).join('')
+                : '<span class="text-sm text-gray-500">N/A</span>';
             
             modal.innerHTML = `
-                <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
-                    <div class="mt-3">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-lg font-medium text-gray-900">Newsletter Subscriber Details</h3>
-                            <button onclick="closeNewsletterModal()" class="text-gray-400 hover:text-gray-600">
-                                <i class="fas fa-times text-xl"></i>
-                            </button>
-                        </div>
-                        
-                        <div class="space-y-4">
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Email</label>
-                                    <p class="mt-1 text-sm text-gray-900">${subscriber.email || 'N/A'}</p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Status</label>
-                                    <span class="mt-1 inline-flex px-2 py-1 text-xs font-semibold rounded-full ${subscriber.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
-                                        ${subscriber.status || 'N/A'}
-                                    </span>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Created At</label>
-                                    <p class="mt-1 text-sm text-gray-900">${subscriber.created_at || 'N/A'}</p>
-                                </div>
-                                ${subscriber.updated_at ? `
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Last Updated</label>
-                                    <p class="mt-1 text-sm text-gray-900">${subscriber.updated_at}</p>
-                                </div>
-                                ` : ''}
+                <div class="relative top-12 mx-auto p-6 border w-11/12 md:w-3/4 lg:w-1/2 shadow-2xl rounded-xl bg-white mb-12">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-200">
+                        <h3 class="text-lg font-bold text-gray-900 font-orbitron">Subscriber Profile</h3>
+                        <button onclick="closeNewsletterModal()" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Full Name</label>
+                                <p class="mt-1 text-sm font-medium text-gray-900">${escapeHtml(subscriber.name || 'N/A')}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Email</label>
+                                <p class="mt-1 text-sm text-gray-900 break-all">${escapeHtml(subscriber.email || 'N/A')}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">WhatsApp Number</label>
+                                <p class="mt-1 text-sm text-gray-900">${escapeHtml(subscriber.whatsapp_number || 'N/A')}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Based In</label>
+                                <p class="mt-1 text-sm text-gray-900">${escapeHtml(subscriber.location || 'N/A')}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Involvement Level</label>
+                                <p class="mt-1 text-sm text-gray-900">${escapeHtml(subscriber.involvement_level || 'N/A')}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Car Make &amp; Model</label>
+                                <p class="mt-1 text-sm text-gray-900">${escapeHtml(subscriber.car_make_model || 'N/A')}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Status</label>
+                                <span class="mt-1 inline-flex px-2 py-1 text-xs font-semibold rounded-full ${subscriber.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                    ${escapeHtml(subscriber.status || 'N/A')}
+                                </span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Source</label>
+                                <p class="mt-1 text-sm text-gray-900">${escapeHtml(subscriber.source_tag || 'Website')}</p>
                             </div>
                         </div>
-                        
-                        <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
-                            <button onclick="closeNewsletterModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
-                                Close
-                            </button>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Event &amp; Car-Culture Interests</label>
+                            <div>${interestsHtml}</div>
                         </div>
+
+                        ${subscriber.additional_notes ? `
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Additional Notes</label>
+                            <p class="mt-1 text-sm text-gray-800 bg-gray-50 p-3 rounded-lg border border-gray-200 whitespace-pre-wrap">${escapeHtml(subscriber.additional_notes)}</p>
+                        </div>
+                        ` : ''}
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-gray-100 text-xs text-gray-600">
+                            <div><strong>WhatsApp/Email Consent:</strong> ${Number(subscriber.keep_in_touch_consent) ? 'Yes' : 'No'}</div>
+                            <div><strong>Privacy Consent:</strong> ${Number(subscriber.privacy_consent) ? 'Accepted' : 'N/A'}</div>
+                            <div><strong>Subscribed:</strong> ${escapeHtml(subscriber.created_at || 'N/A')}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+                        <button onclick="closeNewsletterModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200 focus:outline-none">
+                            Close
+                        </button>
                     </div>
                 </div>
             `;
