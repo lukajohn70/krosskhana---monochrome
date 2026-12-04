@@ -258,8 +258,36 @@ try {
         }
     }
 
-    // Send email notifications (non-fatal if mail transport fails)
-    $notificationResult = ['user_confirmation' => false, 'admin_notification' => false];
+    // Prepare response immediately so the user does not wait on SMTP handshakes
+    $successMessage = $isCommunityForm
+        ? ($isUpdate
+            ? "You're in! Your KrossKhana Community profile & event preferences have been updated."
+            : "Welcome to the KrossKhana Community! You're subscribed for upcoming meets, events, and WhatsApp/email updates.")
+        : 'Successfully subscribed to our newsletter! Check your inbox for your confirmation email.';
+
+    $payload = json_encode([
+        'status' => 'success',
+        'message' => $successMessage
+    ]);
+
+    if (function_exists('ignore_user_abort')) {
+        @ignore_user_abort(true);
+    }
+    while (ob_get_level() > 0) {
+        @ob_end_clean();
+    }
+    http_response_code(200);
+    header('Content-Type: application/json');
+    header('Connection: close');
+    header('Content-Length: ' . strlen($payload));
+    header('X-Accel-Buffering: no');
+    echo $payload;
+    @flush();
+    if (function_exists('fastcgi_finish_request')) {
+        @fastcgi_finish_request();
+    }
+
+    // Send email notifications after flushing the HTTP response
     try {
         require_once __DIR__ . '/../includes/form-notifications.php';
         $notificationSystem = new FormNotificationSystem($pdo);
@@ -281,7 +309,6 @@ try {
 
         $notificationResult = $notificationSystem->sendNewsletterNotifications($formData);
 
-        // Log notification results
         if (!empty($notificationResult['user_confirmation'])) {
             error_log("Newsletter: Welcome email sent to $email");
         } else {
@@ -296,26 +323,7 @@ try {
     } catch (Throwable $emailErr) {
         error_log("Newsletter notification error: " . $emailErr->getMessage());
     }
-
-    if ($isCommunityForm) {
-        $msg = $isUpdate
-            ? "You're in! Your KrossKhana Community profile & event preferences have been updated."
-            : "Welcome to the KrossKhana Community! You're subscribed for upcoming meets, events, and WhatsApp/email updates.";
-        sendJSONResponse([
-            'status' => 'success',
-            'message' => $msg
-        ]);
-    } elseif (!empty($notificationResult['user_confirmation'])) {
-        sendJSONResponse([
-            'status' => 'success',
-            'message' => 'Successfully subscribed to our newsletter! Welcome email sent.'
-        ]);
-    } else {
-        sendJSONResponse([
-            'status' => 'success',
-            'message' => 'Successfully subscribed to our newsletter!'
-        ]);
-    }
+    exit;
 
 } catch (Throwable $e) {
     error_log("Newsletter subscription error: " . $e->getMessage());

@@ -513,19 +513,17 @@ class FormNotificationSystem {
     }
 
     private function sendAdminNotification($subject, $emailContent) {
-        $sent = false;
-
-        foreach ($this->adminEmails as $adminEmail) {
-            $sent = $this->emailHelper->sendEmail(
-                $adminEmail,
-                $subject,
-                $emailContent,
-                EMAIL_FROM_NAME,
-                $this->noreplyEmail
-            ) || $sent;
+        if (empty($this->adminEmails)) {
+            return false;
         }
 
-        return $sent;
+        return $this->emailHelper->sendEmail(
+            $this->adminEmails,
+            $subject,
+            $emailContent,
+            EMAIL_FROM_NAME,
+            $this->noreplyEmail
+        );
     }
 }
 ?>

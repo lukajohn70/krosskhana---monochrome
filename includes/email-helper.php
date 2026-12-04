@@ -73,7 +73,7 @@ class EmailHelper {
             return $this->sendViaBasicSMTP($to, $subject, $content, $fromName, $fromEmail);
         }
 
-        // 1. Try DB email_settings (with config.php defaults)
+        // 1. Try DB email_settings only when complete credentials exist (avoids wasted timeout on blank DB config)
         $dbConfig = [
             'host' => $this->getSettingValue('smtp_host', defined('SMTP_HOST') ? SMTP_HOST : 'mail.krosskhana.org'),
             'port' => (int)$this->getSettingValue('smtp_port', defined('SMTP_PORT') ? SMTP_PORT : 587),
@@ -82,23 +82,24 @@ class EmailHelper {
             'encryption' => strtolower((string)$this->getSettingValue('smtp_encryption', defined('SMTP_SECURE') ? SMTP_SECURE : 'tls')),
         ];
 
-        if ($this->sendViaPHPMailer($to, $subject, $content, $fromName, $fromEmail, $dbConfig)) {
-            return true;
+        $constConfig = [
+            'host' => defined('SMTP_HOST') ? SMTP_HOST : 'mail.krosskhana.org',
+            'port' => (int)(defined('SMTP_PORT') ? SMTP_PORT : 587),
+            'username' => defined('SMTP_USERNAME') ? SMTP_USERNAME : '',
+            'password' => defined('SMTP_PASSWORD') ? SMTP_PASSWORD : '',
+            'encryption' => strtolower((string)(defined('SMTP_SECURE') ? SMTP_SECURE : 'tls')),
+        ];
+
+        if ($dbConfig['host'] !== '' && $dbConfig['username'] !== '' && $dbConfig['password'] !== '') {
+            if ($this->sendViaPHPMailer($to, $subject, $content, $fromName, $fromEmail, $dbConfig)) {
+                return true;
+            }
         }
 
-        // 2. Retry with config.php SMTP constants if DB settings differed
-        if (defined('SMTP_HOST') && defined('SMTP_USERNAME') && defined('SMTP_PASSWORD')) {
-            $constConfig = [
-                'host' => SMTP_HOST,
-                'port' => (int)(defined('SMTP_PORT') ? SMTP_PORT : 587),
-                'username' => SMTP_USERNAME,
-                'password' => SMTP_PASSWORD,
-                'encryption' => strtolower((string)(defined('SMTP_SECURE') ? SMTP_SECURE : 'tls')),
-            ];
-            if ($constConfig !== $dbConfig) {
-                if ($this->sendViaPHPMailer($to, $subject, $content, $defaultFromName, $defaultFromEmail, $constConfig)) {
-                    return true;
-                }
+        // 2. Retry with config.php SMTP constants if they differ from DB settings
+        if ($constConfig['host'] !== '' && $constConfig['username'] !== '' && $constConfig['password'] !== '' && $constConfig !== $dbConfig) {
+            if ($this->sendViaPHPMailer($to, $subject, $content, $defaultFromName, $defaultFromEmail, $constConfig)) {
+                return true;
             }
         }
 
@@ -131,8 +132,8 @@ class EmailHelper {
                 $mail->SMTPAutoTLS = false;
             }
             
-            // Timeout settings to prevent hanging (like JLM)
-            $mail->Timeout = 15;
+            // Timeout settings to prevent hanging
+            $mail->Timeout = 6;
             $mail->SMTPKeepAlive = false; // Don't keep connection alive
             $mail->SMTPOptions = [
                 'ssl' => [
@@ -150,9 +151,17 @@ class EmailHelper {
                 $effectiveFromEmail = defined('FROM_EMAIL') ? FROM_EMAIL : $mail->Username;
             }
 
-            // Recipients
+            // Recipients (supports single string or array of addresses)
+            $recipients = is_array($to) ? array_values(array_unique(array_filter(array_map('trim', $to)))) : [trim((string)$to)];
+            if (empty($recipients)) {
+                $this->lastError = 'No recipients specified.';
+                return false;
+            }
             $mail->setFrom($effectiveFromEmail, $fromName);
-            $mail->addAddress($to);
+            $mail->addAddress($recipients[0]);
+            for ($i = 1; $i < count($recipients); $i++) {
+                $mail->addBCC($recipients[$i]);
+            }
             $replyTo = $this->getSettingValue('reply_to_email', defined('REPLY_TO_EMAIL') ? REPLY_TO_EMAIL : 'info@krosskhana.org');
             if ($replyTo) {
                 $mail->addReplyTo($replyTo);
@@ -167,13 +176,13 @@ class EmailHelper {
             $mail->AltBody = function_exists('getEmailPlainText') ? getEmailPlainText($content) : strip_tags($content);
             
             $result = $mail->send();
-            error_log("Email sent successfully via PHPMailer to: " . $to);
+            error_log("Email sent successfully via PHPMailer to: " . implode(', ', $recipients));
             return $result;
             
         } catch (Exception $e) {
             $err = isset($mail) && !empty($mail->ErrorInfo) ? $mail->ErrorInfo : $e->getMessage();
             $this->lastError = $err;
-            error_log("PHPMailer Error for {$to}: " . $err);
+            error_log("PHPMailer Error: " . $err);
             return false;
         }
     }
@@ -184,7 +193,12 @@ class EmailHelper {
     private function sendViaBasicSMTP($to, $subject, $content, $fromName, $fromEmail) {
         $safeFrom = $fromEmail ?: (defined('FROM_EMAIL') ? FROM_EMAIL : 'info@krosskhana.org');
         $replyTo = $this->getSettingValue('reply_to_email', defined('REPLY_TO_EMAIL') ? REPLY_TO_EMAIL : $safeFrom);
-        
+        $recipients = is_array($to) ? array_values(array_unique(array_filter(array_map('trim', $to)))) : [trim((string)$to)];
+        if (empty($recipients)) {
+            return false;
+        }
+        $primaryTo = $recipients[0];
+
         $headers = [
             'MIME-Version: 1.0',
             'Content-Type: text/html; charset=UTF-8',
@@ -192,19 +206,22 @@ class EmailHelper {
             'Reply-To: ' . $replyTo,
             'X-Mailer: Krosskhana Mail System'
         ];
+        if (count($recipients) > 1) {
+            $headers[] = 'Bcc: ' . implode(', ', array_slice($recipients, 1));
+        }
         
         $headerStr = implode("\r\n", $headers);
         $encodedSubject = preg_match('/[^\x20-\x7E]/', (string)$subject)
             ? '=?UTF-8?B?' . base64_encode((string)$subject) . '?='
             : $subject;
-        $result = @mail($to, $encodedSubject, $content, $headerStr, '-f' . $safeFrom);
+        $result = @mail($primaryTo, $encodedSubject, $content, $headerStr, '-f' . $safeFrom);
         if (!$result) {
-            $result = @mail($to, $encodedSubject, $content, $headerStr);
+            $result = @mail($primaryTo, $encodedSubject, $content, $headerStr);
         }
         if ($result) {
-            error_log("Email sent via PHP mail() to: " . $to);
+            error_log("Email sent via PHP mail() to: " . implode(', ', $recipients));
         } else {
-            error_log("Failed to send email via PHP mail() to: " . $to);
+            error_log("Failed to send email via PHP mail() to: " . implode(', ', $recipients));
             if ($this->lastError === '') {
                 $this->lastError = 'Native PHP mail() returned false.';
             }
